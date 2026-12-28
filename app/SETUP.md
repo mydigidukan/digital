@@ -26,6 +26,7 @@ In Supabase Dashboard → SQL Editor, run each complete file from this repositor
 4. `supabase/04_secure_customer_checkout.sql` — secure customer checkout RPC.
 5. `supabase/05_stock_reservation_and_shop_acceptance.sql` — stock reservation plus shop accept/reject RPCs.
 6. `supabase/06_shop_order_progress.sql` — secure order progression from accepted through preparation, ready, dispatch and delivery/collection.
+7. `supabase/07_platform_delivery_assignments.sql` — delivery-partner registration/assignment and partner status RPC foundation.
 
 Do not skip or reorder migrations. Re-running a migration may not be safe if it contains one-time policies/triggers; inspect any SQL error before retrying. The GitHub deployment does not execute Supabase SQL automatically.
 
@@ -59,9 +60,9 @@ Verify that exactly one profile row was updated. Do not disable this protection 
 - Super Admin CRM provides initial shop review/status controls and platform-level listings.
 
 ## Not yet live / important limitations
-- Supabase migrations 001–006 must be run manually before the database-backed workflows can work. A successful GitHub Pages deployment does not mean Supabase is configured.
+- Supabase migrations 001–007 must be run manually before the database-backed workflows can work. A successful GitHub Pages deployment does not mean Supabase is configured.
 - Cashfree gateway / marketplace split settlement is not integrated. MYDIGI must not collect or hold independent shops' funds without the appropriate provider-approved structure.
-- MYDIGI-controlled delivery operations, delivery-partner assignment/settlement, live GPS, COD reconciliation, WhatsApp/SMS/email automation, subscriptions and advanced CRM controls are future stages.
+- MYDIGI-controlled delivery has its first database foundation in migration 007: Super Admin can register an existing profile as a delivery partner and assign a ready MYDIGI-delivery order; a partner can accept/decline, pick up and mark delivered through secured RPCs. The partner login/dashboard and Super Admin assignment UI are not yet built. Delivery-partner settlement, live GPS and COD reconciliation remain future stages.
 - GST invoicing, returns/refunds automation, service bookings/quotations and industry-specific workflows are not yet implemented.
 - The `/demo/` route is a visual preview and uses sample data; it is not a live commerce backend.
 
