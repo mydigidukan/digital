@@ -77,7 +77,7 @@ begin
   returning id into v_id;
   return v_id;
 end;
-$;
+$$;
 
 create or replace function public.admin_assign_delivery_partner(
   p_order_id uuid,
