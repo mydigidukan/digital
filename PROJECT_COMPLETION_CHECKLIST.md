@@ -138,7 +138,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 
 ## WhatsApp bulk messaging — current build
 
-- [x] Added Super Admin CRM WhatsApp Campaign tab with shop search, category tagging, consent state, recipient selection and a hard 25-recipient limit.
+- [x] Added Super Admin CRM WhatsApp Campaign tab with a separate prospect contact list, CSV import, category tagging, consent state, recipient selection and a hard 25-recipient limit.
 - [x] Added approved-template lookup from Meta; template must still be APPROVED at campaign creation and send time.
 - [x] Added recipient-specific preview, campaign creation without auto-send, separate send confirmation and campaign history/detail view.
 - [x] Added server-side Meta Cloud API sender; access token is never placed in browser code.
@@ -150,7 +150,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 - [ ] Deploy `whatsapp-campaigns` Edge Function to the MYDIGI Supabase project.
 - [ ] Configure permanent System User token, Phone Number ID, WABA ID, Meta App Secret, webhook verify token and Graph API version as Supabase secrets.
 - [ ] Configure Meta webhook callback and subscribe to inbound messages/status events.
-- [ ] Tag the selected 41 shops by category and record valid marketing consent evidence for eligible recipients.
+- [ ] Import/tag the selected 41 business contacts (14 Kirana plus other categories) and record valid marketing consent evidence for eligible recipients.
 - [ ] Confirm Meta template status is APPROVED and appears in the Super Admin screen.
 - [ ] Test one message to a consented internal/test recipient; verify send and webhook status.
 - [ ] Launch the first controlled campaign to 25 eligible shops (14 Kirana plus 11 selected from other categories, subject to consent).
