@@ -63,10 +63,10 @@ function waRenderPreview(){
  $('waCreate').disabled=!selected.length||selected.length>25||!waActiveTemplate||invalid;
 }
 async function waLoad(){
- try{const data=await waCall('list');waData.shops=data.shops||[];waData.preferences=data.preferences||[];waData.campaigns=data.campaigns||[];await waLoadTemplates(false);waRender();waNotice('WhatsApp campaign data refreshed. Only active shops with recorded opt-in are selectable.')}catch(e){waNotice(e.message,'error')}
+ try{const data=await waCall('list');waData.shops=data.shops||[];waData.preferences=data.preferences||[];waData.campaigns=data.campaigns||[];const templateError=await waLoadTemplates(false);waRender();if(templateError)waNotice('Shop list loaded. Template lookup unavailable: '+templateError,'error');else waNotice('WhatsApp campaign data refreshed. Only active shops with recorded opt-in are selectable.')}catch(e){waNotice(e.message,'error')}
 }
 async function waLoadTemplates(show=true){
- try{const data=await waCall('templates');waData.templates=data.templates||[];$('waTemplate').innerHTML='<option value="">Choose approved Meta template</option>'+waData.templates.map(t=>'<option value="'+esc(t.name)+'|'+esc(t.language)+'">'+esc(t.name)+' · '+esc(t.language)+' · '+esc(t.category)+'</option>').join('');if(show)waNotice(waData.templates.length+' approved templates found.')}catch(e){waData.templates=[];$('waTemplate').innerHTML='<option value="">No approved template available</option>';if(show)waNotice(e.message,'error')}
+ try{const data=await waCall('templates');waData.templates=data.templates||[];$('waTemplate').innerHTML='<option value="">Choose approved Meta template</option>'+waData.templates.map(t=>'<option value="'+esc(t.name)+'|'+esc(t.language)+'">'+esc(t.name)+' · '+esc(t.language)+' · '+esc(t.category)+'</option>').join('');if(show)waNotice(waData.templates.length+' approved templates found.');return ''}catch(e){waData.templates=[];$('waTemplate').innerHTML='<option value="">No approved template available</option>';if(show)waNotice(e.message,'error');return e.message}
 }
 $('waTemplate').onchange=()=>{const [name,language]=($('waTemplate').value||'|').split('|');waActiveTemplate=waData.templates.find(t=>t.name===name&&t.language===language)||null;waRenderVariables()};
 $('waSearch').oninput=waRender;$('waCategoryFilter').onchange=waRender;$('waConsentFilter').onchange=waRender;
