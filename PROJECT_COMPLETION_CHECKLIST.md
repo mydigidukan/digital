@@ -46,8 +46,11 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 - [x] Checkout security audit: migration 018 applied; both direct INSERT grants are false, both permissive insert policies are removed, and the secure checkout RPC remains executable.
 - [x] Order mutation security audit: migration 019 applied; direct UPDATE grants on orders/order_items are false and all five order/COD RPC checks are true.
 - [x] Shop-role audit confirmed the profile trigger prevents self-promotion to Super Admin. Migration 020 shop-field guard applied; both verification values correct.
-- [x] Migration 021 applied: direct browser order deletion is disabled for anon and authenticated roles.\n- [x] Migration 022 applied: non-admin shop registration is restricted to own unpublished draft shops.\n- [x] Migration 023 applied: direct browser DELETE on shops and global categories is disabled; all four checks returned false.
-- [x] Migration 022 applied: secure initial shop registration; both verification values correct.\n- [x] Migration 023 applied: revoke unused direct browser deletion privileges on shops and global categories; all four checks returned false.
+- [x] Migration 021 applied: direct browser order deletion is disabled for anon and authenticated roles.
+- [x] Migration 022 applied: non-admin shop registration is restricted to own unpublished draft shops.
+- [x] Migration 023 applied: direct browser DELETE on shops and global categories is disabled; all four checks returned false.
+- [x] Migration 022 applied: secure initial shop registration; both verification values correct.
+- [x] Migration 023 applied: revoke unused direct browser deletion privileges on shops and global categories; all four checks returned false.
 - [ ] Review storage policy behavior and signed proof access with customer, shop manager, assigned partner and Super Admin test accounts.
 - [ ] Add provider-based SMS/WhatsApp OTP delivery before production. Current OTP is displayed to the signed-in customer in-app.
 - [ ] Review OTP expiry, retry/lockout, replacement OTP and failure handling during controlled testing.
@@ -68,7 +71,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 - [ ] Audit order visibility and delivery dispatch/partner assignment.
 - [ ] Audit Local Logistics requests and partner assignment.
 - [ ] Audit COD ledger and subscription visibility.
-- [ ] Confirm bulk WhatsApp controls are permission-protected; provider/API sending remains external until configured.
+- [x] Committed Super Admin WhatsApp Campaign screen and server-side Meta Edge Function source; live deployment, SQL and credentials remain pending.
 
 ### Delivery partner and Local Logistics
 - [ ] Verify standard delivery assignment, accept/decline, pickup and mandatory proof.
@@ -82,7 +85,8 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 - [x] Migration 019 applied: direct UPDATE privileges on orders/order_items are false; shop status, accept, reject, COD collection and settlement RPCs remain executable.
 - [x] Migration 020 applied: shop ownership, slug and approval/publication fields are protected; `shop_platform_fields_guard_ready=true`, authenticated execute=false.
 - [x] Migration 021 applied: `authenticated_can_delete_orders=false`, `anon_can_delete_orders=false`.
-- [x] Migration 022 applied: non-admin shop INSERT is restricted to own unpublished draft shops; both verification checks correct.\n- [ ] Migration 023: revoke browser DELETE on shops/categories; committed, SQL application pending.
+- [x] Migration 022 applied: non-admin shop INSERT is restricted to own unpublished draft shops; both verification checks correct.
+- [ ] Migration 023: revoke browser DELETE on shops/categories; committed, SQL application pending.
 - [x] Migration 018 applied: direct INSERT privileges are false, both permissive insert policies are removed, and secure checkout RPC remains executable.
 - [x] Identified broad direct UPDATE privileges on `orders` and `order_items`; migration 019 revokes them so protected order fields are changed only through validated RPCs (SQL application pending).
 - [ ] Confirm customer A cannot read or modify customer B's orders.
@@ -96,7 +100,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 ### Commercial integrations and external dependencies
 - [ ] Cashfree marketplace/split-settlement architecture, provider approval, merchant onboarding and credentials.
 - [ ] SMS/WhatsApp OTP and transactional notification provider, templates, approval and credentials.
-- [ ] WhatsApp Business API setup and approved bulk messaging controls.
+- [ ] WhatsApp Business API setup and approved bulk messaging controls; campaign source is committed but deployment, SQL, secrets, webhook and testing remain pending.
 - [ ] Email provider and sender-domain setup.
 - [ ] Subscription pricing, payment collection, grace period and automatic expiry/suspension logic.
 - [ ] GST invoices, returns/refunds and industry-specific workflows (later release unless explicitly included in the first launch scope).
@@ -128,7 +132,29 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 | 021 | Revoke direct browser deletion of orders | Applied; authenticated and anon delete privileges false |
 | 022 | Secure initial shop registration | Applied; guard ready=true, authenticated execute=false |
 | 023 | Revoke direct browser deletion of shops and global categories | Applied; all four privilege checks false |
-| 024 | Multi-destination delivery and transporter receipt proof | User confirmed all three database verification checks true |\n| 025 | Reservation expiry, customer cancellation and Local Logistics cancellation | User confirmed all six database verification checks true |\n| 026 | Private Local Logistics proof storage and job-bound evidence validation | Committed; SQL application pending |
+| 024 | Multi-destination delivery and transporter receipt proof | User confirmed all three database verification checks true |
+| 025 | Reservation expiry, customer cancellation and Local Logistics cancellation | User confirmed all six database verification checks true |
+| 026 | Private Local Logistics proof storage and job-bound evidence validation | Committed; SQL application pending |
+| 027 | WhatsApp consent, campaign and recipient history schema | Committed; SQL application pending |
+
+## WhatsApp bulk messaging — current build
+
+- [x] Added Super Admin CRM WhatsApp Campaign tab with shop search, category tagging, consent state, recipient selection and a hard 25-recipient limit.
+- [x] Added approved-template lookup from Meta; template must still be APPROVED at campaign creation and send time.
+- [x] Added recipient-specific preview, campaign creation without auto-send, separate send confirmation and campaign history/detail view.
+- [x] Added server-side Meta Cloud API sender; access token is never placed in browser code.
+- [x] Added per-recipient send results, message IDs, delivery/read/failure webhook handling and STOP/refusal suppression.
+- [x] Added consent evidence requirement for opt-in; unknown consent is excluded and consent is rechecked before sending.
+- [x] Added migration 027 for shop category, consent preferences and campaign/recipient records; browser roles have no direct access.
+- [ ] Apply migration 026 and verify all six checks.
+- [ ] Apply migration 027 and verify all six checks.
+- [ ] Deploy `whatsapp-campaigns` Edge Function to the MYDIGI Supabase project.
+- [ ] Configure permanent System User token, Phone Number ID, WABA ID, Meta App Secret, webhook verify token and Graph API version as Supabase secrets.
+- [ ] Configure Meta webhook callback and subscribe to inbound messages/status events.
+- [ ] Tag the selected 41 shops by category and record valid marketing consent evidence for eligible recipients.
+- [ ] Confirm Meta template status is APPROVED and appears in the Super Admin screen.
+- [ ] Test one message to a consented internal/test recipient; verify send and webhook status.
+- [ ] Launch the first controlled campaign to 25 eligible shops (14 Kirana plus 11 selected from other categories, subject to consent).
 
 ## External dependencies — not represented as completed
 
@@ -162,7 +188,9 @@ Never mark an item complete solely because code was committed. Require the relev
 - [x] MYDIGI delivery partner can submit a transporter/station receipt photo with a required receipt or handover reference.
 - [x] Run migration 024 in Supabase; user confirmed all three returned checks true.
 - [ ] Test direct-recipient OTP and transporter-receipt handover separately during the formal end-to-end test.
-- [x] Migration 025 applied; user confirmed all six verification fields true.\n- [ ] Run migration 026 in Supabase and confirm all six verification fields.\n- [ ] Confirm the latest GitHub Pages deployment before testing the live checkout.
+- [x] Migration 025 applied; user confirmed all six verification fields true.
+- [ ] Run migration 026 in Supabase and confirm all six verification fields.
+- [ ] Confirm the latest GitHub Pages deployment before testing the live checkout.
 
 
 ### Reservation expiry and cancellation — implementation status
