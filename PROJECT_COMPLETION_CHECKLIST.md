@@ -40,7 +40,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 - [x] All five migration 013 verification results returned true.
 - [x] Added shop-owner proof visibility to the shop dashboard (committed; live deployment still to verify).
 - [x] Added migration 014 database trigger to block MYDIGI delivery completion without a proof row (applied; both verification values correct).
-- [x] Added migration 015 to bind partner status transitions and proof completion to the active MYDIGI-controlled dispatched order (committed; SQL application pending).
+- [x] Added migration 015 to bind partner status transitions and proof completion to the active MYDIGI-controlled dispatched order (applied; all three verification fields returned true).
 - [ ] Review storage policy behavior and signed proof access with customer, shop manager, assigned partner and Super Admin test accounts.
 - [ ] Add provider-based SMS/WhatsApp OTP delivery before production. Current OTP is displayed to the signed-in customer in-app.
 - [ ] Review OTP expiry, retry/lockout, replacement OTP and failure handling during controlled testing.
@@ -106,7 +106,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 | 012 | Local Logistics | Applied; all four verification fields true |
 | 013 | Standard customer-order proof of delivery | Applied; all five verification fields true |
 | 014 | Database-level MYDIGI delivery proof guard | Applied; guard ready=true, authenticated execute=false |
-| 015 | Partner action and proof bound to MYDIGI order state | Committed; SQL application pending |
+| 015 | Partner action and proof bound to MYDIGI order state | Applied; all three verification fields true |
 
 ## External dependencies — not represented as completed
 
@@ -120,7 +120,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 
 - [ ] Verify latest GitHub Actions Pages workflow succeeds for the latest main commit.
 - [ ] Confirm live routes load after deployment, including customer orders and delivery partner.
-- [ ] Confirm Supabase migrations 001–013 are applied and verification queries pass.
+- [ ] Confirm Supabase migrations 001–015 are applied and verification queries pass.
 - [ ] Complete a permission/security review.
 - [ ] Freeze feature scope for the first test release.
 - [ ] Run the formal role-by-role test plan: customer → shop owner → Super Admin → delivery partner → customer proof visibility → Local Logistics.
