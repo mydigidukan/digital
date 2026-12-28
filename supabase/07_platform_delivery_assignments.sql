@@ -50,6 +50,35 @@ grant select on public.delivery_partners to authenticated;
 revoke all on public.delivery_assignments from anon,authenticated;
 grant select on public.delivery_assignments to authenticated;
 
+create or replace function public.admin_create_delivery_partner(
+  p_user_id uuid,
+  p_display_name text,
+  p_phone text
+) returns uuid
+language plpgsql
+security definer
+set search_path=public
+as $
+declare v_id uuid;
+begin
+  if not public.is_super_admin() then
+    raise exception 'Only MYDIGI Super Admin can register delivery partners';
+  end if;
+  if nullif(trim(p_display_name),'') is null or nullif(trim(p_phone),'') is null then
+    raise exception 'Partner name and phone are required';
+  end if;
+  if not exists(select 1 from public.profiles where id=p_user_id) then
+    raise exception 'Create the partner login account first';
+  end if;
+  insert into public.delivery_partners(user_id,display_name,phone)
+  values(p_user_id,trim(p_display_name),trim(p_phone))
+  on conflict(user_id) do update
+    set display_name=excluded.display_name,phone=excluded.phone,is_active=true
+  returning id into v_id;
+  return v_id;
+end;
+$;
+
 create or replace function public.admin_assign_delivery_partner(
   p_order_id uuid,
   p_partner_id uuid
@@ -144,7 +173,7 @@ begin
 end;
 $$;
 
-revoke all on function public.admin_assign_delivery_partner(uuid,uuid) from public,anon;
+revoke all on function public.admin_create_delivery_partner(uuid,text,text) from public,anon;\ngrant execute on function public.admin_create_delivery_partner(uuid,text,text) to authenticated;\nrevoke all on function public.admin_assign_delivery_partner(uuid,uuid) from public,anon;
 grant execute on function public.admin_assign_delivery_partner(uuid,uuid) to authenticated;
 revoke all on function public.delivery_partner_update_assignment(uuid,text) from public,anon;
 grant execute on function public.delivery_partner_update_assignment(uuid,text) to authenticated;
