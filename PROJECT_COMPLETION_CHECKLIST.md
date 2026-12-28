@@ -41,7 +41,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 - [x] Added shop-owner proof visibility to the shop dashboard (committed; live deployment still to verify).
 - [x] Added migration 014 database trigger to block MYDIGI delivery completion without a proof row (applied; both verification values correct).
 - [x] Added migration 015 to bind partner status transitions and proof completion to the active MYDIGI-controlled dispatched order (applied; all three verification fields returned true).
-- [x] Security review found that the proof upload helper did not independently verify MYDIGI delivery control and delivery fulfilment; migration 016 closed this gap and both verification fields returned true.\n- [ ] Review storage policy behavior and signed proof access with customer, shop manager, assigned partner and Super Admin test accounts.
+- [x] Security review found that the proof upload helper did not independently verify MYDIGI delivery control and delivery fulfilment; migration 016 closed this gap and both verification fields returned true.\n- [x] COD visibility audit found inactive delivery partners could still read historical COD records; migration 017 restricts this visibility to active assigned partners (SQL application pending).\n- [ ] Review storage policy behavior and signed proof access with customer, shop manager, assigned partner and Super Admin test accounts.
 - [ ] Add provider-based SMS/WhatsApp OTP delivery before production. Current OTP is displayed to the signed-in customer in-app.
 - [ ] Review OTP expiry, retry/lockout, replacement OTP and failure handling during controlled testing.
 
@@ -106,7 +106,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 | 012 | Local Logistics | Applied; all four verification fields true |
 | 013 | Standard customer-order proof of delivery | Applied; all five verification fields true |
 | 014 | Database-level MYDIGI delivery proof guard | Applied; guard ready=true, authenticated execute=false |
-| 015 | Partner action and proof bound to MYDIGI order state | Applied; all three verification fields true |\n| 016 | Restrict proof uploads to active MYDIGI deliveries | Applied; both verification fields true |
+| 015 | Partner action and proof bound to MYDIGI order state | Applied; all three verification fields true |\n| 016 | Restrict proof uploads to active MYDIGI deliveries | Applied; both verification fields true |\n| 017 | Restrict COD history to active assigned partners | Committed; SQL application pending |
 
 ## External dependencies — not represented as completed
 
@@ -120,7 +120,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 
 - [ ] Verify latest GitHub Actions Pages workflow succeeds for the latest main commit.
 - [ ] Confirm live routes load after deployment, including customer orders and delivery partner.
-- [ ] Confirm Supabase migrations 001–016 are applied and verification queries pass.
+- [ ] Confirm Supabase migrations 001–017 are applied and verification queries pass.
 - [ ] Complete a permission/security review.
 - [ ] Freeze feature scope for the first test release.
 - [ ] Run the formal role-by-role test plan: customer → shop owner → Super Admin → delivery partner → customer proof visibility → Local Logistics.
