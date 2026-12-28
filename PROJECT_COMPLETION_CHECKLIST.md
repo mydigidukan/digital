@@ -35,10 +35,11 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 - [x] Migration 013 blocks direct partner "delivered" status updates.
 - [x] Delivery partner UI committed with OTP entry, camera/photo upload and drawn-signature option.
 - [x] Customer order page committed with OTP request and proof visibility.
-- [ ] Verify latest GitHub Pages deployment includes the latest shop-dashboard proof update.
+- [ ] Verify latest GitHub Pages deployment includes the shop-dashboard proof update and database guard migration docs.
 - [x] User ran migration 013 in Supabase SQL Editor.
 - [x] All five migration 013 verification results returned true.
 - [x] Added shop-owner proof visibility to the shop dashboard (committed; live deployment still to verify).
+- [x] Added migration 014 database trigger to block MYDIGI delivery completion without a proof row (committed; SQL application pending).
 - [ ] Review storage policy behavior and signed proof access with customer, shop manager, assigned partner and Super Admin test accounts.
 - [ ] Add provider-based SMS/WhatsApp OTP delivery before production. Current OTP is displayed to the signed-in customer in-app.
 - [ ] Review OTP expiry, retry/lockout, replacement OTP and failure handling during controlled testing.
@@ -103,6 +104,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 | 011 | Table grants and RLS recursion fix | Applied; verification shared |
 | 012 | Local Logistics | Applied; all four verification fields true |
 | 013 | Standard customer-order proof of delivery | Applied; all five verification fields true |
+| 014 | Database-level MYDIGI delivery proof guard | Committed; SQL application pending |
 
 ## External dependencies — not represented as completed
 
