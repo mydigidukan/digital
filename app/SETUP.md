@@ -39,6 +39,7 @@ In Supabase Dashboard → SQL Editor, run each complete file from this repositor
 17. `supabase/17_active_partner_cod_visibility.sql` — removes COD history visibility from inactive delivery partners.
 18. `supabase/18_force_secure_checkout_rpc.sql` — revokes direct order/order-item inserts and requires customers to use the validated checkout RPC.
 19. `supabase/19_force_order_changes_through_rpcs.sql` — revokes direct browser updates to orders and order items; validated RPCs remain available.
+20. `supabase/20_protect_shop_platform_fields.sql` — protects shop ownership, slug and approval/publication fields from shop-owner changes while preserving shop settings and Super Admin review.
 
 Do not skip or reorder migrations. Re-running a migration may not be safe if it contains one-time policies/triggers; inspect any SQL error before retrying. The GitHub deployment does not execute Supabase SQL automatically.
 
@@ -72,7 +73,7 @@ Verify that exactly one profile row was updated. Do not disable this protection 
 - Super Admin CRM provides initial shop review/status controls and platform-level listings.
 
 ## Not yet live / important limitations
-- Supabase migrations 001–012 have been reported as applied. Migration 013 has been applied and all five verification checks returned true. Migration 014 is newly committed and still requires manual execution and verification. A successful GitHub Pages deployment does not mean Supabase is configured.
+- Supabase migrations 001–019 have been reported as applied. Migrations 013–019 have their reported verification checks. Migration 020 is committed and requires manual execution and verification. A successful GitHub Pages deployment does not mean Supabase is configured.
 - Cashfree gateway / marketplace split settlement is not integrated. MYDIGI must not collect or hold independent shops' funds without the appropriate provider-approved structure.
 - MYDIGI-controlled delivery uses migration 007 for partner registration and assignment, migration 009 for COD collection recordkeeping, and migration 013 for mandatory delivery proof. After migration 013 is applied, the assigned active partner can complete delivery only through verified customer OTP or a private photo/signature upload. Customer order history shows the OTP request action and proof record. The customer currently sees the OTP in their authenticated order page; automatic SMS/WhatsApp delivery is not integrated. Live GPS and automated bank settlement remain future stages.
 - GST invoicing, returns/refunds automation, service bookings/quotations and industry-specific workflows are not yet implemented.
@@ -132,3 +133,8 @@ Migration 018 removes direct `INSERT` privileges on `orders` and `order_items` f
 ### Migration 019 — order mutation through validated RPCs
 
 Migration 019 revokes direct browser `UPDATE` privileges on `orders` and `order_items`. Shop order progression, acceptance/rejection, delivery status, COD recording and settlement continue through their authenticated SECURITY DEFINER RPCs. This prevents shop clients from directly changing protected order fields such as totals, payment state or delivery settings. Run after migration 018 and confirm both direct-update privilege checks are false and all five RPC execution checks are true.
+
+
+### Migration 020 — protect shop platform fields
+
+Migration 020 adds a database trigger that prevents shop owners/managers from changing the shop owner account, shop slug, or platform-controlled approval/publication fields. A shop owner may still submit an activation request (status `pending`, unpublished) and edit normal business settings, including phone, address, description and Local Logistics settings. Only a Super Admin may activate, publish, suspend, expire or transfer a shop. Run after migration 019 and confirm `shop_platform_fields_guard_ready=true` and `trigger_function_exposed_to_authenticated=false`.
