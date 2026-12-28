@@ -46,8 +46,8 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 - [x] Checkout security audit: migration 018 applied; both direct INSERT grants are false, both permissive insert policies are removed, and the secure checkout RPC remains executable.
 - [x] Order mutation security audit: migration 019 applied; direct UPDATE grants on orders/order_items are false and all five order/COD RPC checks are true.
 - [x] Shop-role audit confirmed the profile trigger prevents self-promotion to Super Admin. Migration 020 shop-field guard applied; both verification values correct.
-- [x] Migration 021 applied: direct browser order deletion is disabled for anon and authenticated roles.
-- [ ] Migration 022: secure initial shop registration; committed, SQL application pending.
+- [x] Migration 021 applied: direct browser order deletion is disabled for anon and authenticated roles.\n- [x] Migration 022 applied: non-admin shop registration is restricted to own unpublished draft shops.\n- [ ] Migration 023: preserve shop/category records by removing unused browser DELETE privileges.
+- [x] Migration 022 applied: secure initial shop registration; both verification values correct.\n- [ ] Migration 023: revoke unused direct browser deletion privileges on shops and global categories; committed, SQL application pending.
 - [ ] Review storage policy behavior and signed proof access with customer, shop manager, assigned partner and Super Admin test accounts.
 - [ ] Add provider-based SMS/WhatsApp OTP delivery before production. Current OTP is displayed to the signed-in customer in-app.
 - [ ] Review OTP expiry, retry/lockout, replacement OTP and failure handling during controlled testing.
@@ -63,7 +63,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 - [ ] Review shop order accept/reject, preparation, ready and shop-managed delivery/pickup transitions.
 
 ### MYDIGI Super Admin CRM
-- [ ] Audit shop approval/suspension and tenant visibility; migration 020 must be applied and verified first.
+- [ ] Audit shop approval/suspension and tenant visibility; migrations 020 and 022 must be applied and verified first.
 - [ ] Audit user and role administration; ensure no user can self-promote to Super Admin.
 - [ ] Audit order visibility and delivery dispatch/partner assignment.
 - [ ] Audit Local Logistics requests and partner assignment.
@@ -82,7 +82,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 - [x] Migration 019 applied: direct UPDATE privileges on orders/order_items are false; shop status, accept, reject, COD collection and settlement RPCs remain executable.
 - [x] Migration 020 applied: shop ownership, slug and approval/publication fields are protected; `shop_platform_fields_guard_ready=true`, authenticated execute=false.
 - [x] Migration 021 applied: `authenticated_can_delete_orders=false`, `anon_can_delete_orders=false`.
-- [ ] Migration 022: force new non-admin shops to be owned by the signed-in user and start as unpublished drafts; committed, SQL application pending.
+- [x] Migration 022 applied: non-admin shop INSERT is restricted to own unpublished draft shops; both verification checks correct.\n- [ ] Migration 023: revoke browser DELETE on shops/categories; committed, SQL application pending.
 - [x] Migration 018 applied: direct INSERT privileges are false, both permissive insert policies are removed, and secure checkout RPC remains executable.
 - [x] Identified broad direct UPDATE privileges on `orders` and `order_items`; migration 019 revokes them so protected order fields are changed only through validated RPCs (SQL application pending).
 - [ ] Confirm customer A cannot read or modify customer B's orders.
@@ -126,7 +126,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 | 019 | Force order changes through validated RPCs | Applied; direct UPDATE privileges false and all five RPC checks true |
 | 020 | Protect shop ownership and platform review fields | Applied; guard ready=true, authenticated execute=false |
 | 021 | Revoke direct browser deletion of orders | Applied; authenticated and anon delete privileges false |
-| 022 | Secure initial shop registration | Committed; SQL application pending |
+| 022 | Secure initial shop registration | Applied; guard ready=true, authenticated execute=false |\n| 023 | Revoke direct browser deletion of shops and global categories | Committed; SQL application pending |
 
 ## External dependencies — not represented as completed
 
@@ -140,7 +140,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 
 - [ ] Verify latest GitHub Actions Pages workflow succeeds for the latest main commit.
 - [ ] Confirm live routes load after deployment, including customer orders and delivery partner.
-- [ ] Confirm Supabase migrations 001–022 are applied and verification queries pass.
+- [ ] Confirm Supabase migrations 001–023 are applied and verification queries pass.
 - [ ] Complete a permission/security review.
 - [ ] Freeze feature scope for the first test release.
 - [ ] Run the formal role-by-role test plan: customer → shop owner → Super Admin → delivery partner → customer proof visibility → Local Logistics.
