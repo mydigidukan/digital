@@ -41,7 +41,7 @@ In Supabase Dashboard → SQL Editor, run each complete file from this repositor
 19. `supabase/19_force_order_changes_through_rpcs.sql` — revokes direct browser updates to orders and order items; validated RPCs remain available.
 20. `supabase/20_protect_shop_platform_fields.sql` — protects shop ownership, slug and approval/publication fields from shop-owner changes while preserving shop settings and Super Admin review.
 21. `supabase/21_restrict_order_deletion.sql` — removes direct browser deletion of order records; preserve order history for auditability.
-22. `supabase/22_secure_shop_registration_insert.sql` — forces non-admin shop registrations to create only their own unpublished draft shops.\n23. `supabase/23_restrict_shop_category_deletion.sql` — removes unused browser deletion privileges for shops and global categories.
+22. `supabase/22_secure_shop_registration_insert.sql` — forces non-admin shop registrations to create only their own unpublished draft shops.\n23. `supabase/23_restrict_shop_category_deletion.sql` — removes unused browser deletion privileges for shops and global categories.\n24. `supabase/24_multi_destination_delivery.sql` — adds customer delivery destination and transporter receipt proof.\n25. `supabase/25_order_expiry_and_cancellation.sql` — reservation expiry and guarded cancellation RPCs.\n26. `supabase/26_local_logistics_private_proofs.sql` — private Local Logistics proof uploads and job-bound evidence validation.\n27. `supabase/27_whatsapp_campaigns.sql` — WhatsApp consent preferences and campaign history tables; browser access is blocked.
 
 Do not skip or reorder migrations. Re-running a migration may not be safe if it contains one-time policies/triggers; inspect any SQL error before retrying. The GitHub deployment does not execute Supabase SQL automatically.
 
@@ -72,14 +72,62 @@ Verify that exactly one profile row was updated. Do not disable this protection 
 - Checkout currently requires a signed-in customer and supports COD or shop UPI. The current checkout RPC reserves stock; the shop can accept (commit stock deduction) or reject (release reservation).
 - Customer order history and basic status timeline.
 - Shop-owner dashboard shows recent orders and provides accept/reject, preparation, ready, dispatch and delivery/collection actions. Dispatch actions are limited to shop-controlled delivery; MYDIGI-controlled delivery waits for a future platform dispatch module.
-- Super Admin CRM provides initial shop review/status controls and platform-level listings.
+- Super Admin CRM provides initial shop review/status controls and platform-level listings.\n- WhatsApp Campaign Manager source is committed: category tagging, consent evidence, approved-template lookup, individual previews, 25-recipient campaigns, manual send confirmation, campaign history and webhook status/opt-out handling. SQL 027 and Edge Function deployment/secrets are still required.
 
 ## Not yet live / important limitations
-- Supabase migrations 001–023 are tracked in the migration sequence. Migrations 001–022 have been reported as applied with their recorded verification checks. Migration 023 requires manual execution and verification. A successful GitHub Pages deployment does not mean Supabase is configured.
+- Supabase migrations 001–027 are tracked in the migration sequence. Migrations 001–025 have been reported as applied with their recorded verification checks. Migration 026 is pending manual execution; migration 027 is committed and pending manual execution. A successful GitHub Pages deployment does not mean Supabase is configured.
 - Cashfree gateway / marketplace split settlement is not integrated. MYDIGI must not collect or hold independent shops' funds without the appropriate provider-approved structure.
 - MYDIGI-controlled delivery uses migration 007 for partner registration and assignment, migration 009 for COD collection recordkeeping, and migration 013 for mandatory delivery proof. After migration 013 is applied, the assigned active partner can complete delivery only through verified customer OTP or a private photo/signature upload. Customer order history shows the OTP request action and proof record. The customer currently sees the OTP in their authenticated order page; automatic SMS/WhatsApp delivery is not integrated. Live GPS and automated bank settlement remain future stages.
 - GST invoicing, returns/refunds automation, service bookings/quotations and industry-specific workflows are not yet implemented.
 - The `/demo/` route is a visual preview and uses sample data; it is not a live commerce backend.
+
+## WhatsApp Campaign Manager — migration 027 and Edge Function
+
+The Super Admin CRM now contains a WhatsApp Campaign tab in source. It is not live until the SQL migration and Edge Function are applied/deployed.
+
+### Secure setup sequence
+
+1. Apply migration 026 first and verify all six Local Logistics proof checks.
+2. Apply `supabase/27_whatsapp_campaigns.sql` and confirm its six verification values.
+3. Link the Supabase CLI to project `yvvfohrfrvvumthpnkov`.
+4. Deploy the Edge Function:
+
+```bash
+supabase link --project-ref yvvfohrfrvvumthpnkov
+supabase functions deploy whatsapp-campaigns --no-verify-jwt
+```
+
+5. Set these secrets in Supabase Edge Function secrets. Never put their values in GitHub, browser code, or chat:
+
+- `META_WHATSAPP_ACCESS_TOKEN` — permanent System User token with the required WhatsApp permissions.
+- `META_WHATSAPP_PHONE_NUMBER_ID`
+- `META_WHATSAPP_BUSINESS_ACCOUNT_ID` — WABA ID.
+- `META_APP_SECRET` — Meta app secret used to verify webhook signatures.
+- `META_WEBHOOK_VERIFY_TOKEN` — a strong random string chosen for webhook verification.
+- `META_GRAPH_API_VERSION` — the supported Graph API version enabled for the Meta app (format such as `vXX.X`).
+
+Supabase supplies `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to the Edge Function runtime. Do not add these to the website.
+
+6. In Meta Developer Dashboard, configure the WhatsApp Business Account webhook callback as:
+
+`https://yvvfohrfrvvumthpnkov.supabase.co/functions/v1/whatsapp-campaigns`
+
+Use the same `META_WEBHOOK_VERIFY_TOKEN` and subscribe to the `messages` webhook field. The endpoint validates Meta's `X-Hub-Signature-256` using `META_APP_SECRET`. Confirm the app is subscribed to the correct WABA.
+
+### Campaign safeguards and current scope
+
+- The Super Admin CRM lists shops, allows category tagging (Kirana, Food, Clothing, Restaurant, Book, Bakery, Other), records consent source/evidence, and suppresses opted-out shops.
+- Unknown consent is not eligible. The server re-checks consent immediately before each send.
+- One campaign is limited to 25 recipients. Campaign creation does not send messages; the Super Admin must separately confirm Send.
+- Only Meta templates currently returned as `APPROVED` are listed. Templates with unsupported media/dynamic non-body parameters are excluded.
+- Messages are sent one-by-one from the Edge Function; the permanent token never reaches the browser.
+- Delivery/read/failure callbacks update recipient history. Inbound STOP/refusal keywords update the shop preference to opted out.
+- The first campaign requires valid shop phone numbers and recorded marketing opt-in evidence. A CRM phone number alone is not permission.
+- Test send and a controlled 25-shop campaign remain operational steps; source code being committed does not mean the function is deployed or sending is enabled.
+
+### Edge Function secrets example
+
+Run `supabase secrets set` with the secret names above and your actual values in your local terminal. Do not paste the real token into a SQL migration or GitHub file.
 
 ## Image uploads
 The shop-media bucket accepts JPG, PNG and WebP images with a 5 MB per-file limit. Upload permissions are tenant-scoped; do not make the bucket or tenant folders broadly writable. Owners can upload from a mobile camera or gallery through the browser file picker.
