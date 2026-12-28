@@ -75,6 +75,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 
 ### Security and operational hardening
 - [ ] Review every table grant, RLS policy, SECURITY DEFINER function and Storage policy.
+- [x] Identified direct customer INSERT access on `orders` and `order_items`; migration 018 removes those grants and permissive insert policies (SQL application pending).
 - [ ] Confirm customer A cannot read or modify customer B's orders.
 - [ ] Confirm shop A cannot read or modify shop B's catalogue/orders.
 - [ ] Confirm an unassigned delivery partner cannot access or update another partner's jobs/orders.
@@ -125,7 +126,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 
 - [ ] Verify latest GitHub Actions Pages workflow succeeds for the latest main commit.
 - [ ] Confirm live routes load after deployment, including customer orders and delivery partner.
-- [ ] Confirm Supabase migrations 001–017 are applied and verification queries pass.
+- [ ] Confirm Supabase migrations 001–018 are applied and verification queries pass.
 - [ ] Complete a permission/security review.
 - [ ] Freeze feature scope for the first test release.
 - [ ] Run the formal role-by-role test plan: customer → shop owner → Super Admin → delivery partner → customer proof visibility → Local Logistics.
