@@ -33,6 +33,8 @@ begin
 end;
 $$;
 
+revoke all on function public.protect_shop_platform_fields() from public, anon, authenticated;
+
 drop trigger if exists protect_shop_platform_fields on public.shops;
 create trigger protect_shop_platform_fields
 before update on public.shops
