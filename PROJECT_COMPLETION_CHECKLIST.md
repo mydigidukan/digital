@@ -126,7 +126,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 | 019 | Force order changes through validated RPCs | Applied; direct UPDATE privileges false and all five RPC checks true |
 | 020 | Protect shop ownership and platform review fields | Applied; guard ready=true, authenticated execute=false |
 | 021 | Revoke direct browser deletion of orders | Applied; authenticated and anon delete privileges false |
-| 022 | Secure initial shop registration | Applied; guard ready=true, authenticated execute=false |\n| 023 | Revoke direct browser deletion of shops and global categories | Committed; SQL application pending |
+| 022 | Secure initial shop registration | Applied; guard ready=true, authenticated execute=false |\n| 023 | Revoke direct browser deletion of shops and global categories | Applied; all four privilege checks false |
 
 ## External dependencies — not represented as completed
 
@@ -140,7 +140,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 
 - [ ] Verify latest GitHub Actions Pages workflow succeeds for the latest main commit.
 - [ ] Confirm live routes load after deployment, including customer orders and delivery partner.
-- [ ] Confirm Supabase migrations 001–023 are applied and verification queries pass.
+- [ ] Confirm Supabase migrations 001–024 are applied and verification queries pass.
 - [ ] Complete a permission/security review.
 - [ ] Freeze feature scope for the first test release.
 - [ ] Run the formal role-by-role test plan: customer → shop owner → Super Admin → delivery partner → customer proof visibility → Local Logistics.
@@ -151,3 +151,13 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 MYDIGI Dukan is a software platform for independent businesses. Do not describe it as a managed marketplace or claim that MYDIGI automatically handles shop fulfilment, customer funds, or delivery operations unless a separately approved operating model and integration actually provide those services.
 
 Never mark an item complete solely because code was committed. Require the relevant database verification, deployment evidence or end-to-end test evidence.
+
+
+### Multi-destination delivery — implementation status
+
+- [x] Checkout UI now offers home, office/business, bus stand, railway station, transporter, logistics-agency/drop point and other destinations.
+- [x] Destination name, full address and optional receiver details are shown to the shop owner, assigned delivery partner and customer order history.
+- [x] MYDIGI delivery partner can submit a transporter/station receipt photo with a required receipt or handover reference.
+- [ ] Run migration 024 in Supabase and verify all three returned checks.
+- [ ] Test direct-recipient OTP and transporter-receipt handover separately during the formal end-to-end test.
+- [ ] Confirm the latest GitHub Pages deployment before testing the live checkout.
