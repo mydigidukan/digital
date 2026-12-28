@@ -1,0 +1,2 @@
+[functions.whatsapp-campaigns]
+verify_jwt = false
