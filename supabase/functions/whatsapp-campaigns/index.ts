@@ -127,7 +127,8 @@ async function webhook(req: Request) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const url = new URL(req.url);
-  if (url.pathname.endsWith("/whatsapp-campaigns") && req.method === "GET" && url.searchParams.has("hub.mode")) return webhook(req);\n  if (url.pathname.endsWith("/whatsapp-campaigns") && req.method === "POST" && req.headers.has("x-hub-signature-256")) return webhook(req);
+  if (url.pathname.endsWith("/whatsapp-campaigns") && req.method === "GET" && url.searchParams.has("hub.mode")) return webhook(req);
+  if (url.pathname.endsWith("/whatsapp-campaigns") && req.method === "POST" && req.headers.has("x-hub-signature-256")) return webhook(req);
   if (url.pathname.endsWith("/whatsapp-campaigns") && req.method === "GET" && url.searchParams.has("hub.challenge")) return webhook(req);
   try {
     const { admin, user } = await verifyAdmin(req);
@@ -238,7 +239,8 @@ Deno.serve(async (req) => {
           await admin.from("whatsapp_campaign_recipients").update({ status:"opted_out", error_message:"Suppressed: current consent is not opted in", updated_at:new Date().toISOString() }).eq("id",recipient.id);
           continue;
         }
-        const { data: claimed } = await admin.from("whatsapp_campaign_recipients").update({ status:"sending", updated_at:new Date().toISOString() }).eq("id",recipient.id).eq("status",recipient.status).select("id");\n        if (!claimed?.length) continue;
+        const { data: claimed } = await admin.from("whatsapp_campaign_recipients").update({ status:"sending", updated_at:new Date().toISOString() }).eq("id",recipient.id).eq("status",recipient.status).select("id");
+        if (!claimed?.length) continue;
         const payload = {
           messaging_product:"whatsapp", recipient_type:"individual", to:digits(recipient.phone_e164), type:"template",
           template:{ name:campaign.template_name, language:{ code:campaign.template_language },
