@@ -27,7 +27,8 @@ In Supabase Dashboard → SQL Editor, run each complete file from this repositor
 5. `supabase/05_stock_reservation_and_shop_acceptance.sql` — stock reservation plus shop accept/reject RPCs.
 6. `supabase/06_shop_order_progress.sql` — secure order progression from accepted through preparation, ready, dispatch and delivery/collection.
 7. `supabase/07_platform_delivery_assignments.sql`
-8. `supabase/08_delivery_partner_read_access.sql` — assigned delivery-partner read access.\n9. `supabase/09_cod_collection_and_settlement.sql` — secure COD collection records and shop settlement confirmation.
+8. `supabase/08_delivery_partner_read_access.sql` — assigned delivery-partner read access.
+9. `supabase/09_cod_collection_and_settlement.sql` — secure COD collection records and shop settlement confirmation.
 
 Do not skip or reorder migrations. Re-running a migration may not be safe if it contains one-time policies/triggers; inspect any SQL error before retrying. The GitHub deployment does not execute Supabase SQL automatically.
 
