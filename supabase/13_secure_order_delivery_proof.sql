@@ -219,7 +219,7 @@ begin
   if v_otp.attempts>=5 then raise exception 'OTP attempt limit reached. Request a new OTP.'; end if;
   if p_otp is null or p_otp !~ '^[0-9]{6}$' or extensions.crypt(p_otp,v_otp.otp_hash)<>v_otp.otp_hash then
     update public.order_delivery_otps set attempts=attempts+1 where order_id=p_order_id;
-    raise exception 'Incorrect OTP';
+    return false; -- Persist failed-attempt count without aborting this transaction.
   end if;
 
   insert into public.order_delivery_proofs(order_id,partner_user_id,confirmation_method,note)
