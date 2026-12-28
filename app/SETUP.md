@@ -122,7 +122,7 @@ Use the same `META_WEBHOOK_VERIFY_TOKEN` and subscribe to the `messages` webhook
 
 ### Campaign safeguards and current scope
 
-- The Super Admin CRM manages a separate prospective-business contact list (not limited to registered MYDIGI tenant shops). It supports CSV import with business name, phone and category; imported contacts start with UNKNOWN consent. Admin can tag categories (Kirana, Food, Clothing, Restaurant, Book, Bakery, Other), record consent source/evidence, and suppress opted-out contacts.
+- The Super Admin CRM manages a separate prospective-business contact list (not limited to registered MYDIGI tenant shops). It supports CSV import with columns `Business Name,Phone,Category`; 10-digit Indian mobile numbers are normalized to +91, and imported contacts start with UNKNOWN consent. Admin can tag categories (Kirana, Food, Clothing, Restaurant, Book, Bakery, Other), record consent source/evidence, and suppress opted-out contacts.
 - Unknown consent is not eligible. The server re-checks consent immediately before each send.
 - One campaign is limited to 25 recipients. Campaign creation does not send messages; the Super Admin must separately confirm Send.
 - Only Meta templates currently returned as `APPROVED` are listed. Templates with unsupported media/dynamic non-body parameters are excluded.
