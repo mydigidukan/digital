@@ -34,3 +34,7 @@ Verify exactly one row was updated. Do not disable this trigger for ordinary use
 
 ## Current limitations
 The login page, workspace shell and shop onboarding form are committed, but they cannot connect until the public Supabase values are configured and all three SQL files have been executed. Shop registration creates a private draft; logo/banner uploads use the tenant-scoped `shop-media` bucket. The workspace currently verifies the signed-in identity and role; shop onboarding, customer ordering, product media upload, payment integrations, delivery workflows, and full Super Admin CRM are subsequent implementation stages. The demo at `/demo/` still uses sample data and is not a live commerce system.
+
+
+## Shop owner dashboard
+After the database connection is configured and migrations 001–003 have run, signed-in shop owners can open `/app/shop/` to edit shop details, create/update/delete products, upload up to five product photos per save, toggle product publication, and review recent shop orders. Shop ownership and product access are enforced by database row-level security. The current dashboard is an initial owner workspace; order status actions, stock reservation workflows and payment settlement are not yet implemented.
