@@ -1,34 +1,37 @@
--- MYDIGI Dukan migration 027: secure WhatsApp campaign foundation
+-- MYDIGI Dukan migration 027: secure WhatsApp lead contacts and campaign foundation
 -- Run only after migrations 001-026. Migration 026 remains a separate prerequisite.
--- This migration stores campaign records and consent/preferences only. Meta credentials
--- are stored as Supabase Edge Function secrets, never in browser tables or source.
+-- This module supports prospective business contacts as well as existing shop owners.
+-- Meta credentials are stored only as Supabase Edge Function secrets.
 
-alter table public.shops
-  add column if not exists industry_category text;
-
-create table if not exists public.whatsapp_shop_preferences (
-  shop_id uuid primary key references public.shops(id) on delete cascade,
-  phone_e164 text not null,
+create table if not exists public.whatsapp_contacts (
+  id uuid primary key default gen_random_uuid(),
+  linked_shop_id uuid references public.shops(id) on delete set null,
+  business_name text not null,
+  phone_e164 text not null unique,
+  industry_category text,
   consent_status text not null default 'unknown'
     check (consent_status in ('unknown','opted_in','opted_out')),
   consent_source text,
   consent_evidence text,
   consent_recorded_at timestamptz,
   opted_out_at timestamptz,
+  created_by uuid references public.profiles(id),
   updated_by uuid references public.profiles(id),
+  created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint whatsapp_shop_phone_e164_check
+  constraint whatsapp_contact_phone_e164_check
     check (phone_e164 ~ '^[+][1-9][0-9]{7,14}$'),
-  constraint whatsapp_opt_in_evidence_check
+  constraint whatsapp_contact_opt_in_evidence_check
     check (consent_status <> 'opted_in' or
       (consent_recorded_at is not null and
-       nullif(trim(coalesce(consent_source,'')),'') is not null))
+       nullif(trim(coalesce(consent_source,'')),'') is not null and
+       nullif(trim(coalesce(consent_evidence,'')),'') is not null))
 );
 
-create index if not exists whatsapp_shop_preferences_status_idx
-  on public.whatsapp_shop_preferences(consent_status,updated_at desc);
-create index if not exists whatsapp_shop_preferences_phone_idx
-  on public.whatsapp_shop_preferences(phone_e164);
+create index if not exists whatsapp_contacts_category_idx
+  on public.whatsapp_contacts(industry_category,created_at desc);
+create index if not exists whatsapp_contacts_consent_idx
+  on public.whatsapp_contacts(consent_status,updated_at desc);
 
 create table if not exists public.whatsapp_campaigns (
   id uuid primary key default gen_random_uuid(),
@@ -53,8 +56,8 @@ create table if not exists public.whatsapp_campaigns (
 create table if not exists public.whatsapp_campaign_recipients (
   id uuid primary key default gen_random_uuid(),
   campaign_id uuid not null references public.whatsapp_campaigns(id) on delete cascade,
-  shop_id uuid not null references public.shops(id),
-  shop_name text not null,
+  contact_id uuid not null references public.whatsapp_contacts(id),
+  business_name text not null,
   industry_category text,
   phone_e164 text not null,
   template_parameters jsonb not null default '[]'::jsonb,
@@ -67,7 +70,7 @@ create table if not exists public.whatsapp_campaign_recipients (
   delivered_at timestamptz,
   read_at timestamptz,
   updated_at timestamptz not null default now(),
-  unique(campaign_id,shop_id)
+  unique(campaign_id,contact_id)
 );
 
 create index if not exists whatsapp_campaigns_created_idx
@@ -78,37 +81,28 @@ create unique index if not exists whatsapp_campaign_meta_message_id_uidx
   on public.whatsapp_campaign_recipients(meta_message_id)
   where meta_message_id is not null;
 
-alter table public.whatsapp_shop_preferences enable row level security;
+alter table public.whatsapp_contacts enable row level security;
 alter table public.whatsapp_campaigns enable row level security;
 alter table public.whatsapp_campaign_recipients enable row level security;
 
 -- All reads/writes go through the authenticated Super Admin Edge Function.
--- No browser role gets direct access to consent evidence or campaign records.
-revoke all on public.whatsapp_shop_preferences from public, anon, authenticated;
+-- No browser role gets direct access to contact consent evidence or campaign records.
+revoke all on public.whatsapp_contacts from public, anon, authenticated;
 revoke all on public.whatsapp_campaigns from public, anon, authenticated;
 revoke all on public.whatsapp_campaign_recipients from public, anon, authenticated;
-grant all on public.whatsapp_shop_preferences, public.whatsapp_campaigns, public.whatsapp_campaign_recipients to service_role;
+grant all on public.whatsapp_contacts, public.whatsapp_campaigns, public.whatsapp_campaign_recipients to service_role;
 
-comment on column public.shops.industry_category is
-  'Super Admin-maintained business category used for campaign filtering; not inferred from phone number.';
-comment on table public.whatsapp_shop_preferences is
-  'Per-shop WhatsApp marketing consent. Unknown is not sendable; opt-out is a hard suppression.';
+comment on table public.whatsapp_contacts is
+  'MYDIGI prospect/customer business contact list. Unknown consent is not eligible for marketing messages.';
 comment on table public.whatsapp_campaigns is
   'Super Admin WhatsApp template campaign history. Sends are performed server-side through Meta Cloud API.';
 comment on table public.whatsapp_campaign_recipients is
   'Recipient-level campaign snapshot and Meta delivery status callbacks.';
 
 select
-  exists(select 1 from information_schema.columns
-    where table_schema='public' and table_name='shops' and column_name='industry_category')
-    as whatsapp_shop_category_ready,
-  to_regclass('public.whatsapp_shop_preferences') is not null
-    as whatsapp_preferences_table_ready,
-  to_regclass('public.whatsapp_campaigns') is not null
-    as whatsapp_campaigns_table_ready,
-  to_regclass('public.whatsapp_campaign_recipients') is not null
-    as whatsapp_campaign_recipients_table_ready,
-  not has_table_privilege('authenticated','public.whatsapp_shop_preferences','select')
-    as whatsapp_preferences_browser_read_blocked,
-  not has_table_privilege('authenticated','public.whatsapp_campaigns','insert')
-    as whatsapp_campaign_browser_insert_blocked;
+  to_regclass('public.whatsapp_contacts') is not null as whatsapp_contacts_table_ready,
+  to_regclass('public.whatsapp_campaigns') is not null as whatsapp_campaigns_table_ready,
+  to_regclass('public.whatsapp_campaign_recipients') is not null as whatsapp_campaign_recipients_table_ready,
+  exists(select 1 from pg_indexes where schemaname='public' and indexname='whatsapp_contacts_category_idx') as whatsapp_contact_category_index_ready,
+  not has_table_privilege('authenticated','public.whatsapp_contacts','select') as whatsapp_contacts_browser_read_blocked,
+  not has_table_privilege('authenticated','public.whatsapp_campaigns','insert') as whatsapp_campaign_browser_insert_blocked;
