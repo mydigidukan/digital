@@ -174,7 +174,7 @@ Deno.serve(async (req) => {
       if (!template) throw new Error("This template is not currently APPROVED in Meta");
       const bodyComponent = (template.components || []).find((c: any) => c.type === "BODY");
       const bodyText = String(bodyComponent?.text || "");
-      const nums = [...bodyText.matchAll(/\{\{(\d+)\}\}/g)].map(m => Number(m[1]));
+      const nums = [...bodyText.matchAll(/\{\{([0-9]+)\}\}/g)].map(m => Number(m[1]));
       const vars = body.variable_map || {};
       const [{ data: shops, error: shopError }, { data: prefs, error: prefError }] = await Promise.all([
         admin.from("shops").select("id,name,phone,industry_category,status,is_published").in("id",ids),
