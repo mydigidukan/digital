@@ -87,6 +87,7 @@ alter table public.whatsapp_campaign_recipients enable row level security;
 revoke all on public.whatsapp_shop_preferences from public, anon, authenticated;
 revoke all on public.whatsapp_campaigns from public, anon, authenticated;
 revoke all on public.whatsapp_campaign_recipients from public, anon, authenticated;
+grant all on public.whatsapp_shop_preferences, public.whatsapp_campaigns, public.whatsapp_campaign_recipients to service_role;
 
 comment on column public.shops.industry_category is
   'Super Admin-maintained business category used for campaign filtering; not inferred from phone number.';
