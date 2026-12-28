@@ -46,7 +46,7 @@ In Supabase Dashboard → SQL Editor, run each complete file from this repositor
 24. `supabase/24_multi_destination_delivery.sql` — adds customer delivery destination and transporter receipt proof.
 25. `supabase/25_order_expiry_and_cancellation.sql` — reservation expiry and guarded cancellation RPCs.
 26. `supabase/26_local_logistics_private_proofs.sql` — private Local Logistics proof uploads and job-bound evidence validation.
-27. `supabase/27_whatsapp_campaigns.sql` — WhatsApp consent preferences and campaign history tables; browser access is blocked.
+27. `supabase/27_whatsapp_campaigns.sql` — prospect business contacts, consent preferences and campaign history tables; browser access is blocked.
 
 Do not skip or reorder migrations. Re-running a migration may not be safe if it contains one-time policies/triggers; inspect any SQL error before retrying. The GitHub deployment does not execute Supabase SQL automatically.
 
