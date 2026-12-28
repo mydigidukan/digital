@@ -58,7 +58,7 @@ create or replace function public.admin_create_delivery_partner(
 language plpgsql
 security definer
 set search_path=public
-as $
+as $$
 declare v_id uuid;
 begin
   if not public.is_super_admin() then
@@ -173,7 +173,9 @@ begin
 end;
 $$;
 
-revoke all on function public.admin_create_delivery_partner(uuid,text,text) from public,anon;\ngrant execute on function public.admin_create_delivery_partner(uuid,text,text) to authenticated;\nrevoke all on function public.admin_assign_delivery_partner(uuid,uuid) from public,anon;
+revoke all on function public.admin_create_delivery_partner(uuid,text,text) from public,anon;
+grant execute on function public.admin_create_delivery_partner(uuid,text,text) to authenticated;
+revoke all on function public.admin_assign_delivery_partner(uuid,uuid) from public,anon;
 grant execute on function public.admin_assign_delivery_partner(uuid,uuid) to authenticated;
 revoke all on function public.delivery_partner_update_assignment(uuid,text) from public,anon;
 grant execute on function public.delivery_partner_update_assignment(uuid,text) to authenticated;
