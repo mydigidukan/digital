@@ -27,7 +27,7 @@ In Supabase Dashboard → SQL Editor, run each complete file from this repositor
 5. `supabase/05_stock_reservation_and_shop_acceptance.sql` — stock reservation plus shop accept/reject RPCs.
 6. `supabase/06_shop_order_progress.sql` — secure order progression from accepted through preparation, ready, dispatch and delivery/collection.
 7. `supabase/07_platform_delivery_assignments.sql`
-8. `supabase/08_delivery_partner_read_access.sql` — delivery-partner registration/assignment and partner status RPC foundation.
+8. `supabase/08_delivery_partner_read_access.sql` — assigned delivery-partner read access.\n9. `supabase/09_cod_collection_and_settlement.sql` — secure COD collection records and shop settlement confirmation.
 
 Do not skip or reorder migrations. Re-running a migration may not be safe if it contains one-time policies/triggers; inspect any SQL error before retrying. The GitHub deployment does not execute Supabase SQL automatically.
 
@@ -63,7 +63,7 @@ Verify that exactly one profile row was updated. Do not disable this protection 
 ## Not yet live / important limitations
 - Supabase migrations 001–007 must be run manually before the database-backed workflows can work. A successful GitHub Pages deployment does not mean Supabase is configured.
 - Cashfree gateway / marketplace split settlement is not integrated. MYDIGI must not collect or hold independent shops' funds without the appropriate provider-approved structure.
-- MYDIGI-controlled delivery has its first database foundation in migration 007: Super Admin can register an existing profile as a delivery partner and assign a ready MYDIGI-delivery order; a partner can accept/decline, pick up and mark delivered through secured RPCs. The partner login/dashboard and Super Admin assignment UI are not yet built. Delivery-partner settlement, live GPS and COD reconciliation remain future stages.
+- MYDIGI-controlled delivery has its first database foundation in migration 007: Super Admin can register an existing profile as a delivery partner and assign a ready MYDIGI-delivery order; a partner can accept/decline, pick up and mark delivered through secured RPCs. The partner dashboard and Super Admin assignment UI are built. Migration 009 adds COD collection recording by the assigned delivery partner and shop confirmation when cash is received. This is a recordkeeping workflow only: it does not transfer or hold funds. Live GPS and automated bank settlement remain future stages.
 - GST invoicing, returns/refunds automation, service bookings/quotations and industry-specific workflows are not yet implemented.
 - The `/demo/` route is a visual preview and uses sample data; it is not a live commerce backend.
 
@@ -74,4 +74,4 @@ The shop-media bucket accepts JPG, PNG and WebP images with a 5 MB per-file limi
 ## Delivery screens
 - Super Admin dispatch: `/app/admin/delivery/`
 - Delivery partner dashboard: `/app/delivery/`
-- Run migration 008 after migration 007. Partner accounts must already exist as normal MYDIGI login profiles before the Super Admin registers them as delivery partners. These screens depend on migrations 007 and 008 being applied in Supabase.
+- Run migrations 008 and 009 after migration 007. Partner accounts must already exist as normal MYDIGI login profiles before the Super Admin registers them as delivery partners. These screens depend on migrations 007 and 008 being applied in Supabase.
