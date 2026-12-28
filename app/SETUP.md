@@ -122,13 +122,13 @@ Use the same `META_WEBHOOK_VERIFY_TOKEN` and subscribe to the `messages` webhook
 
 ### Campaign safeguards and current scope
 
-- The Super Admin CRM lists shops, allows category tagging (Kirana, Food, Clothing, Restaurant, Book, Bakery, Other), records consent source/evidence, and suppresses opted-out shops.
+- The Super Admin CRM manages a separate prospective-business contact list (not limited to registered MYDIGI tenant shops). It supports CSV import with business name, phone and category; imported contacts start with UNKNOWN consent. Admin can tag categories (Kirana, Food, Clothing, Restaurant, Book, Bakery, Other), record consent source/evidence, and suppress opted-out contacts.
 - Unknown consent is not eligible. The server re-checks consent immediately before each send.
 - One campaign is limited to 25 recipients. Campaign creation does not send messages; the Super Admin must separately confirm Send.
 - Only Meta templates currently returned as `APPROVED` are listed. Templates with unsupported media/dynamic non-body parameters are excluded.
 - Messages are sent one-by-one from the Edge Function; the permanent token never reaches the browser.
 - Delivery/read/failure callbacks update recipient history. Inbound STOP/refusal keywords update the shop preference to opted out.
-- The first campaign requires valid shop phone numbers and recorded marketing opt-in evidence. A CRM phone number alone is not permission.
+- The first campaign requires valid contact phone numbers and recorded marketing opt-in evidence. A phone number in the prospect CSV is not permission.
 - Test send and a controlled 25-shop campaign remain operational steps; source code being committed does not mean the function is deployed or sending is enabled.
 
 ### Edge Function secrets example
