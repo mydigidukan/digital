@@ -223,7 +223,7 @@ Deno.serve(async (req) => {
       const campaignId = String(body.campaign_id || "");
       const { data: campaign, error: ce } = await admin.from("whatsapp_campaigns").select("*").eq("id",campaignId).single();
       if (ce || !campaign) throw new Error("Campaign not found");
-      if (campaign.status !== "queued" && campaign.status !== "completed_with_errors") throw new Error("Campaign is not ready to send");
+      if (campaign.status !== "queued" && campaign.status !== "completed_with_errors" && campaign.status !== "failed") throw new Error("Campaign is not ready to send");
       const stillApproved = await metaTemplates();
       if (!stillApproved.some((t: any) => t.name === campaign.template_name && t.language === campaign.template_language)) throw new Error("Template is no longer APPROVED or is not supported for sending");
       const { data: recs, error: re } = await admin.from("whatsapp_campaign_recipients").select("*").eq("campaign_id",campaignId).in("status",["pending","failed"]).limit(25);
