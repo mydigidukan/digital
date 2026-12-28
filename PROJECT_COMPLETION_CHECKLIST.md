@@ -46,8 +46,8 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 - [x] Checkout security audit: migration 018 applied; both direct INSERT grants are false, both permissive insert policies are removed, and the secure checkout RPC remains executable.
 - [x] Order mutation security audit: migration 019 applied; direct UPDATE grants on orders/order_items are false and all five order/COD RPC checks are true.
 - [x] Shop-role audit confirmed the profile trigger prevents self-promotion to Super Admin. Migration 020 shop-field guard applied; both verification values correct.
-- [x] Migration 021 applied: direct browser order deletion is disabled for anon and authenticated roles.\n- [x] Migration 022 applied: non-admin shop registration is restricted to own unpublished draft shops.\n- [ ] Migration 023: preserve shop/category records by removing unused browser DELETE privileges.
-- [x] Migration 022 applied: secure initial shop registration; both verification values correct.\n- [ ] Migration 023: revoke unused direct browser deletion privileges on shops and global categories; committed, SQL application pending.
+- [x] Migration 021 applied: direct browser order deletion is disabled for anon and authenticated roles.\n- [x] Migration 022 applied: non-admin shop registration is restricted to own unpublished draft shops.\n- [x] Migration 023 applied: direct browser DELETE on shops and global categories is disabled; all four checks returned false.
+- [x] Migration 022 applied: secure initial shop registration; both verification values correct.\n- [x] Migration 023 applied: revoke unused direct browser deletion privileges on shops and global categories; all four checks returned false.
 - [ ] Review storage policy behavior and signed proof access with customer, shop manager, assigned partner and Super Admin test accounts.
 - [ ] Add provider-based SMS/WhatsApp OTP delivery before production. Current OTP is displayed to the signed-in customer in-app.
 - [ ] Review OTP expiry, retry/lockout, replacement OTP and failure handling during controlled testing.
@@ -128,7 +128,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 | 021 | Revoke direct browser deletion of orders | Applied; authenticated and anon delete privileges false |
 | 022 | Secure initial shop registration | Applied; guard ready=true, authenticated execute=false |
 | 023 | Revoke direct browser deletion of shops and global categories | Applied; all four privilege checks false |
-| 024 | Multi-destination delivery and transporter receipt proof | User confirmed all three database verification checks true |\n| 025 | Reservation expiry, customer cancellation and Local Logistics cancellation | Committed; SQL application pending |
+| 024 | Multi-destination delivery and transporter receipt proof | User confirmed all three database verification checks true |\n| 025 | Reservation expiry, customer cancellation and Local Logistics cancellation | User confirmed all six database verification checks true |\n| 026 | Private Local Logistics proof storage and job-bound evidence validation | Committed; SQL application pending |
 
 ## External dependencies — not represented as completed
 
@@ -162,7 +162,7 @@ Never mark an item complete solely because code was committed. Require the relev
 - [x] MYDIGI delivery partner can submit a transporter/station receipt photo with a required receipt or handover reference.
 - [x] Run migration 024 in Supabase; user confirmed all three returned checks true.
 - [ ] Test direct-recipient OTP and transporter-receipt handover separately during the formal end-to-end test.
-- [ ] Run migration 025 in Supabase and confirm all six verification fields.\n- [ ] Confirm the latest GitHub Pages deployment before testing the live checkout.
+- [x] Migration 025 applied; user confirmed all six verification fields true.\n- [ ] Run migration 026 in Supabase and confirm all six verification fields.\n- [ ] Confirm the latest GitHub Pages deployment before testing the live checkout.
 
 
 ### Reservation expiry and cancellation — implementation status
@@ -173,3 +173,13 @@ Never mark an item complete solely because code was committed. Require the relev
 - [x] Local Logistics requester/admin cancellation is limited to before pickup.
 - [ ] Run migration 025 and verify all six returned checks.
 - [ ] Test expiry, customer cancellation, shop acceptance race and Local Logistics cancellation during the formal test phase.
+
+
+### Local Logistics proof security — migration 026
+
+- [x] Found and documented that the previous Local Logistics UI accepted arbitrary proof URLs and the database did not verify uploaded evidence.
+- [x] Added private `local-logistics-proofs` bucket and job-bound partner upload/read policies.
+- [x] Updated partner RPC to verify evidence belongs to the job and exists in private storage.
+- [x] Updated Local Logistics UI to upload evidence and open it using short-lived signed URLs.
+- [ ] Apply migration 026 and confirm all six verification fields.
+- [ ] Test assigned partner upload, unauthorized upload denial, requester/shop/admin read access, and signed-link expiry.
