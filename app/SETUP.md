@@ -164,3 +164,8 @@ Pickup remains shop collection and cannot be selected as MYDIGI-managed delivery
 Migration 025 adds controlled cancellation metadata to customer orders and Local Logistics jobs. A customer may cancel a customer order only while it is still `placed`; the stock reservation is released. Shop acceptance now checks that every order line has a live reservation. If a reservation has expired or is missing, the order is moved to `cancelled`, reservations are released and the shop dashboard reports that the order expired. The customer order history and shop dashboard also run a role-scoped expiry sweep when opened.
 
 A Local Logistics requester, participating shop manager or Super Admin may cancel a job only before pickup (requested, accepted, assigned or partner_accepted). After pickup, the workflow must be handled as a failed/exception case rather than silently cancelled. Migration 025 does not automatically refund a paid Local Logistics fee; any refund must be reconciled separately. Run after migration 024 and confirm all six verification fields are true.
+
+
+### Migration 026 — private Local Logistics proof files
+
+Migration 026 creates a private `local-logistics-proofs` storage bucket (5 MB; JPG, PNG and WebP), restricts uploads to the assigned active partner while the job is awaiting pickup or handover, and permits evidence reads only for the requester, participating shop manager, Super Admin or assigned partner. The partner update RPC verifies that any supplied pickup or handover file path belongs to that job and exists in the private bucket. The Local Logistics page uploads proof images directly to this bucket and opens evidence through short-lived signed URLs. Run after migration 025 and confirm all six verification fields are true.
