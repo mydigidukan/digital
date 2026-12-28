@@ -41,7 +41,12 @@ In Supabase Dashboard → SQL Editor, run each complete file from this repositor
 19. `supabase/19_force_order_changes_through_rpcs.sql` — revokes direct browser updates to orders and order items; validated RPCs remain available.
 20. `supabase/20_protect_shop_platform_fields.sql` — protects shop ownership, slug and approval/publication fields from shop-owner changes while preserving shop settings and Super Admin review.
 21. `supabase/21_restrict_order_deletion.sql` — removes direct browser deletion of order records; preserve order history for auditability.
-22. `supabase/22_secure_shop_registration_insert.sql` — forces non-admin shop registrations to create only their own unpublished draft shops.\n23. `supabase/23_restrict_shop_category_deletion.sql` — removes unused browser deletion privileges for shops and global categories.\n24. `supabase/24_multi_destination_delivery.sql` — adds customer delivery destination and transporter receipt proof.\n25. `supabase/25_order_expiry_and_cancellation.sql` — reservation expiry and guarded cancellation RPCs.\n26. `supabase/26_local_logistics_private_proofs.sql` — private Local Logistics proof uploads and job-bound evidence validation.\n27. `supabase/27_whatsapp_campaigns.sql` — WhatsApp consent preferences and campaign history tables; browser access is blocked.
+22. `supabase/22_secure_shop_registration_insert.sql` — forces non-admin shop registrations to create only their own unpublished draft shops.
+23. `supabase/23_restrict_shop_category_deletion.sql` — removes unused browser deletion privileges for shops and global categories.
+24. `supabase/24_multi_destination_delivery.sql` — adds customer delivery destination and transporter receipt proof.
+25. `supabase/25_order_expiry_and_cancellation.sql` — reservation expiry and guarded cancellation RPCs.
+26. `supabase/26_local_logistics_private_proofs.sql` — private Local Logistics proof uploads and job-bound evidence validation.
+27. `supabase/27_whatsapp_campaigns.sql` — WhatsApp consent preferences and campaign history tables; browser access is blocked.
 
 Do not skip or reorder migrations. Re-running a migration may not be safe if it contains one-time policies/triggers; inspect any SQL error before retrying. The GitHub deployment does not execute Supabase SQL automatically.
 
@@ -72,7 +77,8 @@ Verify that exactly one profile row was updated. Do not disable this protection 
 - Checkout currently requires a signed-in customer and supports COD or shop UPI. The current checkout RPC reserves stock; the shop can accept (commit stock deduction) or reject (release reservation).
 - Customer order history and basic status timeline.
 - Shop-owner dashboard shows recent orders and provides accept/reject, preparation, ready, dispatch and delivery/collection actions. Dispatch actions are limited to shop-controlled delivery; MYDIGI-controlled delivery waits for a future platform dispatch module.
-- Super Admin CRM provides initial shop review/status controls and platform-level listings.\n- WhatsApp Campaign Manager source is committed: category tagging, consent evidence, approved-template lookup, individual previews, 25-recipient campaigns, manual send confirmation, campaign history and webhook status/opt-out handling. SQL 027 and Edge Function deployment/secrets are still required.
+- Super Admin CRM provides initial shop review/status controls and platform-level listings.
+- WhatsApp Campaign Manager source is committed: category tagging, consent evidence, approved-template lookup, individual previews, 25-recipient campaigns, manual send confirmation, campaign history and webhook status/opt-out handling. SQL 027 and Edge Function deployment/secrets are still required.
 
 ## Not yet live / important limitations
 - Supabase migrations 001–027 are tracked in the migration sequence. Migrations 001–025 have been reported as applied with their recorded verification checks. Migration 026 is pending manual execution; migration 027 is committed and pending manual execution. A successful GitHub Pages deployment does not mean Supabase is configured.
@@ -195,7 +201,12 @@ Migration 020 adds a database trigger that prevents shop owners/managers from ch
 Migration 021 revokes direct `DELETE` privileges on `orders` from browser roles (anon and authenticated). The current CRM has no order-deletion workflow; preserving order records supports customer support, COD reconciliation and audit history. Run after migration 020 and confirm both `authenticated_can_delete_orders=false` and `anon_can_delete_orders=false`.
 
 
-### Migration 023 — preserve shops and global categories\n\nMigration 023 revokes direct browser-role DELETE privileges on shops and global categories. The current CRM has no shop-delete action and no category-management/delete screen; retain records and use a deliberate future admin workflow if archival or deletion is ever required. Run after migration 022 and confirm all four deletion privilege checks return false.\n\n\n### Migration 022 — secure initial shop registration
+### Migration 023 — preserve shops and global categories
+
+Migration 023 revokes direct browser-role DELETE privileges on shops and global categories. The current CRM has no shop-delete action and no category-management/delete screen; retain records and use a deliberate future admin workflow if archival or deletion is ever required. Run after migration 022 and confirm all four deletion privilege checks return false.
+
+
+### Migration 022 — secure initial shop registration
 
 Migration 022 complements migration 020. It protects the INSERT path so a non-admin can create only a shop owned by their authenticated account, with `status='draft'` and `is_published=false`. Only Super Admin can create a shop with platform-controlled approval/publication values. Run after migration 021 and confirm `shop_registration_insert_guard_ready=true` and `trigger_function_exposed_to_authenticated=false`.
 
