@@ -66,7 +66,7 @@ begin
     from public.delivery_assignments da
     join public.delivery_partners dp on dp.id=da.partner_id
     where da.order_id=p_order_id and dp.user_id=auth.uid() and dp.is_active;
-    if v_assignment_status <> 'delivered' then
+    if v_assignment_status is distinct from 'delivered' then
       raise exception 'Only the assigned delivery partner can record COD after delivery';
     end if;
     v_role := 'delivery_partner';
