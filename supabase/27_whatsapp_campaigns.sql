@@ -18,7 +18,7 @@ create table if not exists public.whatsapp_shop_preferences (
   updated_by uuid references public.profiles(id),
   updated_at timestamptz not null default now(),
   constraint whatsapp_shop_phone_e164_check
-    check (phone_e164 ~ '^\\+[1-9][0-9]{7,14}$'),
+    check (phone_e164 ~ '^[+][1-9][0-9]{7,14}$'),
   constraint whatsapp_opt_in_evidence_check
     check (consent_status <> 'opted_in' or
       (consent_recorded_at is not null and
