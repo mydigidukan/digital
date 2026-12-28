@@ -13,7 +13,7 @@
 <b>2 · Prepare approved template</b>
 <div class="top"><input class="search" id="waCampaignName" placeholder="Campaign name (e.g. MYDIGI launch · 25 shops)"><select class="search" id="waTemplate"><option value="">Choose approved Meta template</option></select><button class="btn alt" id="waLoadTemplates">Refresh approved templates</button></div>
 <div id="waTemplateBody" class="muted">Choose a template to preview its approved message.</div><div id="waVariables"></div>
-<div style="margin-top:12px"><b>Individual preview</b><div class="muted">Preview uses each selected shop name for {{1}} by default. Review before creating the campaign.</div><div id="waPreview" class="panel" style="background:#f6f8f5">Select recipients and an approved template.</div></div>
+<div style="margin-top:12px"><b>Individual preview</b><div class="muted">Preview uses each selected shop name for {{1}} by default. Review before creating the campaign.</div><div id="waPreview" class="panel" style="background:#f6f8f5;max-height:320px;overflow:auto">Select recipients and an approved template.</div></div>
 <div class="actions"><button class="btn" id="waCreate" disabled>Create campaign</button><button class="btn alt" id="waClear">Clear selection</button></div>
 </div>
 <div class="panel"><b>3 · Campaign history</b><div class="tablewrap"><table><thead><tr><th>Campaign</th><th>Template</th><th>Recipients</th><th>Sent / Delivered / Read / Failed</th><th>Status</th><th>Action</th></tr></thead><tbody id="waCampaigns"></tbody></table></div></div>
@@ -58,7 +58,7 @@ function waMessageFor(shop){if(!waActiveTemplate)return '';const body=(waActiveT
 function waRenderPreview(){
  const selected=waData.contacts.filter(s=>waSelected.has(s.id));
  $('waSelected').textContent=waSelected.size+' / 25';
- $('waPreview').innerHTML=(!selected.length||!waActiveTemplate)?'Select recipients and an approved template.':selected.slice(0,8).map(s=>'<div style="border-bottom:1px solid #e4eae3;padding:7px 0"><b>'+esc(s.business_name)+'</b><div class="muted">'+esc(waMessageFor(s))+'</div></div>').join('')+(selected.length>8?'<div class="muted">And '+(selected.length-8)+' more selected recipients…</div>':'');
+ $('waPreview').innerHTML=(!selected.length||!waActiveTemplate)?'Select recipients and an approved template.':selected.map(s=>'<div style="border-bottom:1px solid #e4eae3;padding:7px 0"><b>'+esc(s.business_name)+'</b><div class="muted">'+esc(waMessageFor(s))+'</div></div>').join('');
  const invalid=selected.some(s=>!waIsEligible(s));
  $('waCreate').disabled=!selected.length||selected.length>25||!waActiveTemplate||invalid;
 }
