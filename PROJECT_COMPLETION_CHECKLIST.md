@@ -86,7 +86,6 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 - [x] Migration 020 applied: shop ownership, slug and approval/publication fields are protected; `shop_platform_fields_guard_ready=true`, authenticated execute=false.
 - [x] Migration 021 applied: `authenticated_can_delete_orders=false`, `anon_can_delete_orders=false`.
 - [x] Migration 022 applied: non-admin shop INSERT is restricted to own unpublished draft shops; both verification checks correct.
-- [ ] Migration 023: revoke browser DELETE on shops/categories; committed, SQL application pending.
 - [x] Migration 018 applied: direct INSERT privileges are false, both permissive insert policies are removed, and secure checkout RPC remains executable.
 - [x] Identified broad direct UPDATE privileges on `orders` and `order_items`; migration 019 revokes them so protected order fields are changed only through validated RPCs (SQL application pending).
 - [ ] Confirm customer A cannot read or modify customer B's orders.
@@ -168,7 +167,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 
 - [ ] Verify latest GitHub Actions Pages workflow succeeds for the latest main commit.
 - [ ] Confirm live routes load after deployment, including customer orders and delivery partner.
-- [ ] Confirm Supabase migrations 001–024 are applied and verification queries pass.
+- [ ] Confirm Supabase migrations 001–027 are applied in sequence; 026 and 027 are currently pending manual SQL execution.
 - [ ] Complete a permission/security review.
 - [ ] Freeze feature scope for the first test release.
 - [ ] Run the formal role-by-role test plan: customer → shop owner → Super Admin → delivery partner → customer proof visibility → Local Logistics.
