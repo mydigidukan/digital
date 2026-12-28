@@ -157,7 +157,10 @@ Deno.serve(async (req) => {
       const records = input.map((item: any) => {
         const name = String(item.business_name || item.name || "").trim().slice(0,160);
         const phone = e164(String(item.phone || item.phone_e164 || ""));
-        const category = String(item.industry_category || item.category || "Other").trim().slice(0,80) || "Other";
+        const rawCategory = String(item.industry_category || item.category || "Other").trim();
+        const categoryKey = rawCategory.toLowerCase();
+        const categoryAliases: Record<string,string> = { kirana:"Kirana",grocery:"Kirana",groceries:"Kirana",food:"Food",cloth:"Clothing",clothes:"Clothing",clothing:"Clothing",garments:"Clothing",restaurant:"Restaurant",restaurants:"Restaurant",book:"Book",books:"Book",bakery:"Bakery",other:"Other" };
+        const category = categoryAliases[categoryKey] || rawCategory.slice(0,80) || "Other";
         if (!name || !phone) throw new Error("Each row needs a business name and a valid phone number");
         return { business_name:name, phone_e164:phone, industry_category:category, consent_status:"unknown", created_by:user.id, updated_by:user.id };
       });
