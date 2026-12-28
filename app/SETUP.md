@@ -30,6 +30,7 @@ In Supabase Dashboard → SQL Editor, run each complete file from this repositor
 8. `supabase/08_delivery_partner_read_access.sql` — assigned delivery-partner read access.
 9. `supabase/09_cod_collection_and_settlement.sql`
 10. `supabase/10_shop_subscriptions.sql` — subscription plans and shop entitlement records.\n11. `supabase/11_table_grants_and_rls_recursion_fix.sql` — authenticated table grants and recursion-free delivery access.\n12. `supabase/12_local_logistics.sql` — separate pickup and transporter-handover workflow.\n13. `supabase/13_secure_order_delivery_proof.sql` — mandatory OTP or private photo/signature proof for MYDIGI-controlled customer-order delivery.
+14. `supabase/14_mydigi_delivery_proof_guard.sql` — database trigger blocks MYDIGI-managed delivery from becoming delivered without a proof record.
 
 Do not skip or reorder migrations. Re-running a migration may not be safe if it contains one-time policies/triggers; inspect any SQL error before retrying. The GitHub deployment does not execute Supabase SQL automatically.
 
@@ -63,7 +64,7 @@ Verify that exactly one profile row was updated. Do not disable this protection 
 - Super Admin CRM provides initial shop review/status controls and platform-level listings.
 
 ## Not yet live / important limitations
-- Supabase migrations 001–013 must be run manually in order before all current database-backed workflows can work. Migrations 001–012 have been reported as applied. Migration 013 is newly committed and still requires manual execution and verification. A successful GitHub Pages deployment does not mean Supabase is configured.
+- Supabase migrations 001–012 have been reported as applied. Migration 013 has been applied and all five verification checks returned true. Migration 014 is newly committed and still requires manual execution and verification. A successful GitHub Pages deployment does not mean Supabase is configured.
 - Cashfree gateway / marketplace split settlement is not integrated. MYDIGI must not collect or hold independent shops' funds without the appropriate provider-approved structure.
 - MYDIGI-controlled delivery uses migration 007 for partner registration and assignment, migration 009 for COD collection recordkeeping, and migration 013 for mandatory delivery proof. After migration 013 is applied, the assigned active partner can complete delivery only through verified customer OTP or a private photo/signature upload. Customer order history shows the OTP request action and proof record. The customer currently sees the OTP in their authenticated order page; automatic SMS/WhatsApp delivery is not integrated. Live GPS and automated bank settlement remain future stages.
 - GST invoicing, returns/refunds automation, service bookings/quotations and industry-specific workflows are not yet implemented.
@@ -92,4 +93,9 @@ Creates configurable Starter, Growth and Business plan records and one subscript
 - Direct partner status updates to `delivered` are rejected.
 - Customer, shop manager and Super Admin can read proof metadata under RLS; private proof files are restricted to involved parties.
 - Current OTP delivery is in-app display to the authenticated customer. SMS/WhatsApp OTP sending requires an approved provider and credentials.
-- Migration 013 must be run manually in Supabase SQL Editor after migrations 001–012. Confirm all five verification columns return true before testing.
+- Migration 013 was applied and all five verification columns returned true. Migration 014 must be run manually after migration 013; confirm `delivery_proof_guard_ready=true` and `trigger_function_exposed_to_authenticated=false`.
+
+
+### Migration 014 — database-level delivery proof guard
+
+A database trigger prevents any update from changing a MYDIGI-controlled delivery order to `delivered` unless a corresponding `order_delivery_proofs` row exists. This adds protection beyond the delivery dashboard's button visibility and the partner RPC. Run migration 014 manually after migration 013 and verify both returned fields: `delivery_proof_guard_ready=true` and `trigger_function_exposed_to_authenticated=false`.
