@@ -43,7 +43,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 - [x] Added migration 015 to bind partner status transitions and proof completion to the active MYDIGI-controlled dispatched order (applied; all three verification fields returned true).
 - [x] Security review found that the proof upload helper did not independently verify MYDIGI delivery control and delivery fulfilment; migration 016 closed this gap and both verification fields returned true.
 - [x] COD visibility audit found inactive delivery partners could still read historical COD records; migration 017 applied and `cod_visibility_policy_ready=true`.
-- [ ] Checkout security audit: migration 011 grants direct INSERT on `orders` and `order_items`, while the base RLS insert policies allow customer-owned rows (and rows with `customer_id IS NULL`). Review and close this path so all customer orders must use the validated atomic checkout RPC.
+- [x] Checkout security audit: migration 018 applied; both direct INSERT grants are false, both permissive insert policies are removed, and the secure checkout RPC remains executable.
 - [ ] Review storage policy behavior and signed proof access with customer, shop manager, assigned partner and Super Admin test accounts.
 - [ ] Add provider-based SMS/WhatsApp OTP delivery before production. Current OTP is displayed to the signed-in customer in-app.
 - [ ] Review OTP expiry, retry/lockout, replacement OTP and failure handling during controlled testing.
@@ -75,7 +75,8 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 
 ### Security and operational hardening
 - [ ] Review every table grant, RLS policy, SECURITY DEFINER function and Storage policy.
-- [x] Identified direct customer INSERT access on `orders` and `order_items`; migration 018 removes those grants and permissive insert policies (SQL application pending).
+- [x] Migration 018 applied: direct INSERT privileges are false, both permissive insert policies are removed, and secure checkout RPC remains executable.
+- [x] Identified broad direct UPDATE privileges on `orders` and `order_items`; migration 019 revokes them so protected order fields are changed only through validated RPCs (SQL application pending).
 - [ ] Confirm customer A cannot read or modify customer B's orders.
 - [ ] Confirm shop A cannot read or modify shop B's catalogue/orders.
 - [ ] Confirm an unassigned delivery partner cannot access or update another partner's jobs/orders.
@@ -113,6 +114,8 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 | 015 | Partner action and proof bound to MYDIGI order state | Applied; all three verification fields true |
 | 016 | Restrict proof uploads to active MYDIGI deliveries | Applied; both verification fields true |
 | 017 | Restrict COD history to active assigned partners | Applied; `cod_visibility_policy_ready=true` |
+| 018 | Force customer orders through secure checkout RPC | Applied; all five verification checks correct |
+| 019 | Force order changes through validated RPCs | Committed; SQL application pending |
 
 ## External dependencies — not represented as completed
 
@@ -126,7 +129,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 
 - [ ] Verify latest GitHub Actions Pages workflow succeeds for the latest main commit.
 - [ ] Confirm live routes load after deployment, including customer orders and delivery partner.
-- [ ] Confirm Supabase migrations 001–018 are applied and verification queries pass.
+- [ ] Confirm Supabase migrations 001–019 are applied and verification queries pass.
 - [ ] Complete a permission/security review.
 - [ ] Freeze feature scope for the first test release.
 - [ ] Run the formal role-by-role test plan: customer → shop owner → Super Admin → delivery partner → customer proof visibility → Local Logistics.
