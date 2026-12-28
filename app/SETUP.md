@@ -29,7 +29,7 @@ In Supabase Dashboard → SQL Editor, run each complete file from this repositor
 7. `supabase/07_platform_delivery_assignments.sql`
 8. `supabase/08_delivery_partner_read_access.sql` — assigned delivery-partner read access.
 9. `supabase/09_cod_collection_and_settlement.sql`
-10. `supabase/10_shop_subscriptions.sql` — secure COD collection records and shop settlement confirmation.
+10. `supabase/10_shop_subscriptions.sql` — subscription plans and shop entitlement records.\n11. `supabase/11_table_grants_and_rls_recursion_fix.sql` — authenticated table grants and recursion-free delivery access.\n12. `supabase/12_local_logistics.sql` — separate pickup and transporter-handover workflow.\n13. `supabase/13_secure_order_delivery_proof.sql` — mandatory OTP or private photo/signature proof for MYDIGI-controlled customer-order delivery.
 
 Do not skip or reorder migrations. Re-running a migration may not be safe if it contains one-time policies/triggers; inspect any SQL error before retrying. The GitHub deployment does not execute Supabase SQL automatically.
 
@@ -63,9 +63,9 @@ Verify that exactly one profile row was updated. Do not disable this protection 
 - Super Admin CRM provides initial shop review/status controls and platform-level listings.
 
 ## Not yet live / important limitations
-- Supabase migrations 001–007 must be run manually before the database-backed workflows can work. A successful GitHub Pages deployment does not mean Supabase is configured.
+- Supabase migrations 001–013 must be run manually in order before all current database-backed workflows can work. Migrations 001–012 have been reported as applied. Migration 013 is newly committed and still requires manual execution and verification. A successful GitHub Pages deployment does not mean Supabase is configured.
 - Cashfree gateway / marketplace split settlement is not integrated. MYDIGI must not collect or hold independent shops' funds without the appropriate provider-approved structure.
-- MYDIGI-controlled delivery has its first database foundation in migration 007: Super Admin can register an existing profile as a delivery partner and assign a ready MYDIGI-delivery order; a partner can accept/decline, pick up and mark delivered through secured RPCs. The partner dashboard and Super Admin assignment UI are built. Migration 009 adds COD collection recording by the assigned delivery partner and shop confirmation when cash is received. This is a recordkeeping workflow only: it does not transfer or hold funds. Live GPS and automated bank settlement remain future stages.
+- MYDIGI-controlled delivery uses migration 007 for partner registration and assignment, migration 009 for COD collection recordkeeping, and migration 013 for mandatory delivery proof. After migration 013 is applied, the assigned active partner can complete delivery only through verified customer OTP or a private photo/signature upload. Customer order history shows the OTP request action and proof record. The customer currently sees the OTP in their authenticated order page; automatic SMS/WhatsApp delivery is not integrated. Live GPS and automated bank settlement remain future stages.
 - GST invoicing, returns/refunds automation, service bookings/quotations and industry-specific workflows are not yet implemented.
 - The `/demo/` route is a visual preview and uses sample data; it is not a live commerce backend.
 
@@ -82,3 +82,14 @@ The shop-media bucket accepts JPG, PNG and WebP images with a 5 MB per-file limi
 ### Subscription foundation (migration 010)
 
 Creates configurable Starter, Growth and Business plan records and one subscription entitlement per shop. The Super Admin CRM includes a subscription visibility tab. Migration 010 records plan/status dates only; it does not collect subscription payments or automatically suspend shops. Plan prices are placeholders (₹0) and must be configured before commercial launch.
+
+
+### Migration 013 — standard customer-order proof of delivery
+
+- Creates a private `delivery-proofs` Storage bucket and a restricted `order_delivery_proofs` record for each completed MYDIGI-controlled customer delivery.
+- Customer requests a short-lived OTP from their own authenticated order history. The OTP is never displayed to the delivery partner by the system; the customer shares it at handover.
+- Assigned active delivery partner verifies the OTP, or uploads a delivery photo / drawn signature. Only then are the assignment and order marked delivered.
+- Direct partner status updates to `delivered` are rejected.
+- Customer, shop manager and Super Admin can read proof metadata under RLS; private proof files are restricted to involved parties.
+- Current OTP delivery is in-app display to the authenticated customer. SMS/WhatsApp OTP sending requires an approved provider and credentials.
+- Migration 013 must be run manually in Supabase SQL Editor after migrations 001–012. Confirm all five verification columns return true before testing.
