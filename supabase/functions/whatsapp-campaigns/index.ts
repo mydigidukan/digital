@@ -19,7 +19,7 @@ const e164 = (v: string) => {
 const stopWords = new Set(["stop","unsubscribe","cancel","end","quit","no more","dont message","don't message","do not message","band karo","mat bhejo","message mat bhejo","mana","नहीं भेजें","बंद करो","मैसेज मत भेजो","nahi chahiye","नहीं चाहिए","मत भेजो"]);
 const isOptOut = (text: string) => {
   const t = text.trim().toLowerCase().replace(/\s+/g, " ");
-  return stopWords.has(t) || /^(stop|unsubscribe|no\s+more|don't\s+send|do not send|band\s+karo|mat\s+bhejo|message\s+mat\s+bhejo|nahi\s+chahiye)\b/i.test(t);
+  return stopWords.has(t) || /^(stop|unsubscribe|no\s+more|don't\s+send|do not send|band\s+karo|band|mat\s+bhejo|mat\s+bhejna|message\s+mat\s+bhejo|message\s+mat\s+bhejna|nahi\s+chahiye|nahi\s+bhejo|nahi\s+bhejna|mana\b|please\s+stop)\b/i.test(t) || /(मैसेज मत भेजो|मैसेज मत भेजना|मत भेजो|मत भेजना|अब मत भेजना|नहीं भेजना|नहीं चाहिए|बंद करो)/.test(t);
 };
 const graphBase = () => {
   const version = env("META_GRAPH_API_VERSION");
