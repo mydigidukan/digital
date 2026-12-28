@@ -31,7 +31,7 @@ In Supabase Dashboard → SQL Editor, run each complete file from this repositor
 9. `supabase/09_cod_collection_and_settlement.sql`
 10. `supabase/10_shop_subscriptions.sql` — subscription plans and shop entitlement records.\n11. `supabase/11_table_grants_and_rls_recursion_fix.sql` — authenticated table grants and recursion-free delivery access.\n12. `supabase/12_local_logistics.sql` — separate pickup and transporter-handover workflow.\n13. `supabase/13_secure_order_delivery_proof.sql` — mandatory OTP or private photo/signature proof for MYDIGI-controlled customer-order delivery.
 14. `supabase/14_mydigi_delivery_proof_guard.sql` — database trigger blocks MYDIGI-managed delivery from becoming delivered without a proof record.
-15. `supabase/15_bind_pod_to_mydigi_order_state.sql` — restricts partner transitions and proof completion to the active MYDIGI-controlled dispatched order.\n16. `supabase/16_restrict_delivery_proof_upload.sql` — restricts private proof uploads to an active partner's picked-up, dispatched MYDIGI delivery.
+15. `supabase/15_bind_pod_to_mydigi_order_state.sql` — restricts partner transitions and proof completion to the active MYDIGI-controlled dispatched order.\n16. `supabase/16_restrict_delivery_proof_upload.sql` — restricts private proof uploads to an active partner's picked-up, dispatched MYDIGI delivery.\n17. `supabase/17_active_partner_cod_visibility.sql` — removes COD history visibility from inactive delivery partners.
 
 Do not skip or reorder migrations. Re-running a migration may not be safe if it contains one-time policies/triggers; inspect any SQL error before retrying. The GitHub deployment does not execute Supabase SQL automatically.
 
@@ -110,3 +110,8 @@ Migration 015 strengthens the partner status and proof-completion RPCs. It verif
 ### Migration 016 — proof upload restriction
 
 Migration 016 tightens the Storage upload authorization helper. A partner can upload a delivery-proof object only when the partner is active and assigned to that order, the assignment is picked up, and the order is dispatched with MYDIGI delivery control and delivery fulfilment. Run it after migration 015 and confirm both verification fields return true.
+
+
+### Migration 017 — COD history access
+
+Migration 017 updates the COD collection read policy so delivery-partner visibility requires the partner to remain active and assigned to the order. Customers, shop managers and Super Admin retain their existing visibility. Run after migration 016 and confirm `cod_visibility_policy_ready=true`.
