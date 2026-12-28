@@ -126,7 +126,9 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 | 019 | Force order changes through validated RPCs | Applied; direct UPDATE privileges false and all five RPC checks true |
 | 020 | Protect shop ownership and platform review fields | Applied; guard ready=true, authenticated execute=false |
 | 021 | Revoke direct browser deletion of orders | Applied; authenticated and anon delete privileges false |
-| 022 | Secure initial shop registration | Applied; guard ready=true, authenticated execute=false |\n| 023 | Revoke direct browser deletion of shops and global categories | Applied; all four privilege checks false |
+| 022 | Secure initial shop registration | Applied; guard ready=true, authenticated execute=false |
+| 023 | Revoke direct browser deletion of shops and global categories | Applied; all four privilege checks false |
+| 024 | Multi-destination delivery and transporter receipt proof | Committed; SQL application pending |
 
 ## External dependencies — not represented as completed
 
