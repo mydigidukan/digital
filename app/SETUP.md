@@ -150,3 +150,10 @@ Migration 021 revokes direct `DELETE` privileges on `orders` from browser roles 
 ### Migration 023 — preserve shops and global categories\n\nMigration 023 revokes direct browser-role DELETE privileges on shops and global categories. The current CRM has no shop-delete action and no category-management/delete screen; retain records and use a deliberate future admin workflow if archival or deletion is ever required. Run after migration 022 and confirm all four deletion privilege checks return false.\n\n\n### Migration 022 — secure initial shop registration
 
 Migration 022 complements migration 020. It protects the INSERT path so a non-admin can create only a shop owned by their authenticated account, with `status='draft'` and `is_published=false`. Only Super Admin can create a shop with platform-controlled approval/publication values. Run after migration 021 and confirm `shop_registration_insert_guard_ready=true` and `trigger_function_exposed_to_authenticated=false`.
+
+
+### Migration 024 — multi-destination delivery and carrier handover proof
+
+Migration 024 keeps customer orders in the normal checkout flow while allowing delivery destinations beyond home: office/business, bus stand, railway station, transporter, logistics agency/drop point and other named destinations. The checkout stores destination type, destination name, full address and optional receiver details in the existing `orders.delivery_address` JSON field. MYDIGI-managed delivery still uses the assigned delivery-partner workflow. For a handover to a transporter or station, the partner can submit a photo of the receipt together with its reference number; direct recipient delivery can continue using customer OTP, photo or signature.
+
+Pickup remains shop collection and cannot be selected as MYDIGI-managed delivery. The separate Local Logistics module remains a pickup-from-sender to transporter/station handover service; it is not merged into customer order checkout. Run migration 024 after migration 023 and confirm `secure_checkout_rpc_ready=true`, `delivery_proof_rpc_ready=true` and `receipt_proof_constraint_ready=true`.
