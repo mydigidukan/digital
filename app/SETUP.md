@@ -31,6 +31,7 @@ In Supabase Dashboard → SQL Editor, run each complete file from this repositor
 9. `supabase/09_cod_collection_and_settlement.sql`
 10. `supabase/10_shop_subscriptions.sql` — subscription plans and shop entitlement records.\n11. `supabase/11_table_grants_and_rls_recursion_fix.sql` — authenticated table grants and recursion-free delivery access.\n12. `supabase/12_local_logistics.sql` — separate pickup and transporter-handover workflow.\n13. `supabase/13_secure_order_delivery_proof.sql` — mandatory OTP or private photo/signature proof for MYDIGI-controlled customer-order delivery.
 14. `supabase/14_mydigi_delivery_proof_guard.sql` — database trigger blocks MYDIGI-managed delivery from becoming delivered without a proof record.
+15. `supabase/15_bind_pod_to_mydigi_order_state.sql` — restricts partner transitions and proof completion to the active MYDIGI-controlled dispatched order.
 
 Do not skip or reorder migrations. Re-running a migration may not be safe if it contains one-time policies/triggers; inspect any SQL error before retrying. The GitHub deployment does not execute Supabase SQL automatically.
 
@@ -99,3 +100,8 @@ Creates configurable Starter, Growth and Business plan records and one subscript
 ### Migration 014 — database-level delivery proof guard
 
 A database trigger prevents any update from changing a MYDIGI-controlled delivery order to `delivered` unless a corresponding `order_delivery_proofs` row exists. This adds protection beyond the delivery dashboard's button visibility and the partner RPC. Run migration 014 manually after migration 013 and verify both returned fields: `delivery_proof_guard_ready=true` and `trigger_function_exposed_to_authenticated=false`.
+
+
+### Migration 015 — delivery state binding
+
+Migration 015 strengthens the partner status and proof-completion RPCs. It verifies the linked order is a MYDIGI-controlled customer delivery, enforces the ready-to-dispatched pickup transition, and requires the order to remain dispatched when OTP/photo/signature proof is completed. Run after migration 014 and confirm all three RPC verification fields return true.
