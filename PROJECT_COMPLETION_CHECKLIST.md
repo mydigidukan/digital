@@ -1,0 +1,129 @@
+# MYDIGI Dukan — Testing-Ready Release Checklist
+
+Last updated: 28 December 2026
+
+This is the master release checklist. "Committed" means code exists in GitHub; it does not mean GitHub Pages deployed it or Supabase applied its SQL.
+
+## Release gate
+
+**Current release state: foundation in progress — NOT production-ready and NOT ready for end-to-end testing.**
+
+Do not begin the formal test cycle until the core security, workflows, documentation and release deployment gates below are complete.
+
+## Confirmed foundation
+
+- [x] Multi-tenant base schema, profiles, shops, products, orders and RLS — migration 001.
+- [x] Auth/profile and protected Super Admin setup — migration 002.
+- [x] Shop/product media storage foundation — migration 003.
+- [x] Secure customer checkout — migration 004.
+- [x] Stock reservation and shop accept/reject — migration 005.
+- [x] Shop order progression — migration 006.
+- [x] Delivery partner registration and assignment foundation — migration 007.
+- [x] Assigned partner order read access — migration 008.
+- [x] COD collection and shop settlement recordkeeping — migration 009.
+- [x] Subscription entitlement foundation — migration 010.
+- [x] Authenticated grants and delivery RLS recursion fix — migration 011.
+- [x] Local Logistics booking/assignment/handover foundation — migration 012.
+- [x] User reported migrations 001–012 applied; migration 011 and 012 verification outputs were successful.
+- [x] Super Admin login and test account role setup confirmed in prior project session.
+- [x] Local Logistics page opened successfully on the deployed site; actual booking/assignment/handover has not been end-to-end tested.
+- [x] Core routes exist: landing, auth, workspace, showroom, orders, shop owner, shop onboarding, Super Admin, delivery partner and Local Logistics.
+
+## Standard customer-order delivery proof — current work
+
+- [x] Migration 013 committed: private proof bucket, proof metadata table, customer OTP request, partner OTP verification and photo/signature completion RPCs.
+- [x] Migration 013 blocks direct partner "delivered" status updates.
+- [x] Delivery partner UI committed with OTP entry, camera/photo upload and drawn-signature option.
+- [x] Customer order page committed with OTP request and proof visibility.
+- [ ] Verify latest GitHub Pages deployment includes these changes.
+- [ ] User must run migration 013 in Supabase SQL Editor.
+- [ ] Confirm all migration 013 verification results are true.
+- [ ] Add/verify shop-owner proof visibility in the shop dashboard.
+- [ ] Review storage policy behavior and signed proof access with customer, shop manager, assigned partner and Super Admin test accounts.
+- [ ] Add provider-based SMS/WhatsApp OTP delivery before production. Current OTP is displayed to the signed-in customer in-app.
+- [ ] Review OTP expiry, retry/lockout, replacement OTP and failure handling during controlled testing.
+
+## Remaining core development before formal testing
+
+### Customer and shop workflows
+- [ ] Review customer sign-up/login, session persistence, logout and role-aware routing.
+- [ ] Review showroom discovery, category/search, shop/product availability and product detail.
+- [ ] Review cart isolation (one shop per checkout), stock reservation expiry, checkout errors and order history.
+- [ ] Review shop onboarding, draft/pending/active/suspended visibility and owner permissions.
+- [ ] Review product CRUD, multiple images, stock, availability and publication controls.
+- [ ] Review shop order accept/reject, preparation, ready and shop-managed delivery/pickup transitions.
+
+### MYDIGI Super Admin CRM
+- [ ] Audit shop approval/suspension and tenant visibility.
+- [ ] Audit user and role administration; ensure no user can self-promote to Super Admin.
+- [ ] Audit order visibility and delivery dispatch/partner assignment.
+- [ ] Audit Local Logistics requests and partner assignment.
+- [ ] Audit COD ledger and subscription visibility.
+- [ ] Confirm bulk WhatsApp controls are permission-protected; provider/API sending remains external until configured.
+
+### Delivery partner and Local Logistics
+- [ ] Verify standard delivery assignment, accept/decline, pickup and mandatory proof.
+- [ ] Verify COD collection is available only after delivery and correct settlement role.
+- [ ] Verify Local Logistics remains a separate job workflow and cannot be confused with customer-order delivery.
+- [ ] Replace Local Logistics proof URL/reference-only behavior with secure file upload/verification if this workflow is to be production-enabled.
+- [ ] Verify shop-level Local Logistics opt-in and base fee behavior.
+
+### Security and operational hardening
+- [ ] Review every table grant, RLS policy, SECURITY DEFINER function and Storage policy.
+- [ ] Confirm customer A cannot read or modify customer B's orders.
+- [ ] Confirm shop A cannot read or modify shop B's catalogue/orders.
+- [ ] Confirm an unassigned delivery partner cannot access or update another partner's jobs/orders.
+- [ ] Confirm inactive partners lose access.
+- [ ] Check input validation, duplicate requests, concurrent stock reservations and status transition integrity.
+- [ ] Check private media access, file size/type validation and orphan upload cleanup.
+- [ ] Review privacy/retention, failed delivery and cancellation handling.
+
+### Commercial integrations and external dependencies
+- [ ] Cashfree marketplace/split-settlement architecture, provider approval, merchant onboarding and credentials.
+- [ ] SMS/WhatsApp OTP and transactional notification provider, templates, approval and credentials.
+- [ ] WhatsApp Business API setup and approved bulk messaging controls.
+- [ ] Email provider and sender-domain setup.
+- [ ] Subscription pricing, payment collection, grace period and automatic expiry/suspension logic.
+- [ ] GST invoices, returns/refunds and industry-specific workflows (later release unless explicitly included in the first launch scope).
+
+## Database migration record
+
+| Migration | Scope | Current record |
+|---|---|---|
+| 001 | Base schema and RLS | User reported applied |
+| 002 | Auth and shop setup | User reported applied |
+| 003 | Shop media storage | User reported applied |
+| 004 | Secure checkout | User reported applied |
+| 005 | Stock reservation and acceptance | User reported applied |
+| 006 | Shop order progress | User reported applied |
+| 007 | Delivery partner assignments | User reported applied |
+| 008 | Delivery partner read access | User reported applied |
+| 009 | COD collection and settlement ledger | User reported applied |
+| 010 | Subscription entitlements | User reported applied |
+| 011 | Table grants and RLS recursion fix | Applied; verification shared |
+| 012 | Local Logistics | Applied; all four verification fields true |
+| 013 | Standard customer-order proof of delivery | Committed; NOT YET RUN |
+
+## External dependencies — not represented as completed
+
+- Cashfree approval, account configuration and live credentials.
+- WhatsApp Business Platform/API access, approved templates and credentials.
+- SMS gateway credentials and sender/template approvals.
+- Email sender/domain configuration.
+- Any legal, tax, logistics-partner or marketplace agreements required for the chosen operating model.
+
+## Deployment and test gates
+
+- [ ] Verify latest GitHub Actions Pages workflow succeeds for the latest main commit.
+- [ ] Confirm live routes load after deployment, including customer orders and delivery partner.
+- [ ] Confirm Supabase migrations 001–013 are applied and verification queries pass.
+- [ ] Complete a permission/security review.
+- [ ] Freeze feature scope for the first test release.
+- [ ] Run the formal role-by-role test plan: customer → shop owner → Super Admin → delivery partner → customer proof visibility → Local Logistics.
+- [ ] Record defects and fix them in a controlled sequence; avoid unrelated UI changes during testing.
+
+## Release policy
+
+MYDIGI Dukan is a software platform for independent businesses. Do not describe it as a managed marketplace or claim that MYDIGI automatically handles shop fulfilment, customer funds, or delivery operations unless a separately approved operating model and integration actually provide those services.
+
+Never mark an item complete solely because code was committed. Require the relevant database verification, deployment evidence or end-to-end test evidence.
