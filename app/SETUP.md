@@ -41,7 +41,7 @@ In Supabase Dashboard → SQL Editor, run each complete file from this repositor
 19. `supabase/19_force_order_changes_through_rpcs.sql` — revokes direct browser updates to orders and order items; validated RPCs remain available.
 20. `supabase/20_protect_shop_platform_fields.sql` — protects shop ownership, slug and approval/publication fields from shop-owner changes while preserving shop settings and Super Admin review.
 21. `supabase/21_restrict_order_deletion.sql` — removes direct browser deletion of order records; preserve order history for auditability.
-22. `supabase/22_secure_shop_registration_insert.sql` — forces non-admin shop registrations to create only their own unpublished draft shops.
+22. `supabase/22_secure_shop_registration_insert.sql` — forces non-admin shop registrations to create only their own unpublished draft shops.\n23. `supabase/23_restrict_shop_category_deletion.sql` — removes unused browser deletion privileges for shops and global categories.
 
 Do not skip or reorder migrations. Re-running a migration may not be safe if it contains one-time policies/triggers; inspect any SQL error before retrying. The GitHub deployment does not execute Supabase SQL automatically.
 
@@ -75,7 +75,7 @@ Verify that exactly one profile row was updated. Do not disable this protection 
 - Super Admin CRM provides initial shop review/status controls and platform-level listings.
 
 ## Not yet live / important limitations
-- Supabase migrations 001–021 have been reported as applied. Migrations 013–021 have their reported verification checks. Migration 022 is committed and requires manual execution and verification. A successful GitHub Pages deployment does not mean Supabase is configured.
+- Supabase migrations 001–023 are tracked in the migration sequence. Migrations 001–022 have been reported as applied with their recorded verification checks. Migration 023 requires manual execution and verification. A successful GitHub Pages deployment does not mean Supabase is configured.
 - Cashfree gateway / marketplace split settlement is not integrated. MYDIGI must not collect or hold independent shops' funds without the appropriate provider-approved structure.
 - MYDIGI-controlled delivery uses migration 007 for partner registration and assignment, migration 009 for COD collection recordkeeping, and migration 013 for mandatory delivery proof. After migration 013 is applied, the assigned active partner can complete delivery only through verified customer OTP or a private photo/signature upload. Customer order history shows the OTP request action and proof record. The customer currently sees the OTP in their authenticated order page; automatic SMS/WhatsApp delivery is not integrated. Live GPS and automated bank settlement remain future stages.
 - GST invoicing, returns/refunds automation, service bookings/quotations and industry-specific workflows are not yet implemented.
@@ -147,6 +147,6 @@ Migration 020 adds a database trigger that prevents shop owners/managers from ch
 Migration 021 revokes direct `DELETE` privileges on `orders` from browser roles (anon and authenticated). The current CRM has no order-deletion workflow; preserving order records supports customer support, COD reconciliation and audit history. Run after migration 020 and confirm both `authenticated_can_delete_orders=false` and `anon_can_delete_orders=false`.
 
 
-### Migration 022 — secure initial shop registration
+### Migration 023 — preserve shops and global categories\n\nMigration 023 revokes direct browser-role DELETE privileges on shops and global categories. The current CRM has no shop-delete action and no category-management/delete screen; retain records and use a deliberate future admin workflow if archival or deletion is ever required. Run after migration 022 and confirm all four deletion privilege checks return false.\n\n\n### Migration 022 — secure initial shop registration
 
 Migration 022 complements migration 020. It protects the INSERT path so a non-admin can create only a shop owned by their authenticated account, with `status='draft'` and `is_published=false`. Only Super Admin can create a shop with platform-controlled approval/publication values. Run after migration 021 and confirm `shop_registration_insert_guard_ready=true` and `trigger_function_exposed_to_authenticated=false`.
