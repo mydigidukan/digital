@@ -59,6 +59,9 @@ begin
   end if;
 
   if public.can_manage_shop(v_order.shop_id) then
+    if v_order.delivery_control='mydigi' and v_order.fulfilment_type='delivery' then
+      raise exception 'For MYDIGI-controlled delivery, the assigned delivery partner must record COD collection';
+    end if;
     v_role := 'shop';
     v_settlement := 'settled_to_shop';
   else
