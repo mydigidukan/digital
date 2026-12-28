@@ -27,6 +27,7 @@ const graphBase = () => {
   return "https://graph.facebook.com/" + version;
 };
 const metaHeaders = () => ({ Authorization: "Bearer " + env("META_WHATSAPP_ACCESS_TOKEN"), "Content-Type": "application/json" });
+
 async function metaTemplates() {
   const token = env("META_WHATSAPP_ACCESS_TOKEN");
   const waba = env("META_WHATSAPP_BUSINESS_ACCOUNT_ID");
@@ -42,6 +43,7 @@ async function metaTemplates() {
     return components.every((x: any) => x.type === "BODY" || !/\{\{[0-9]+\}\}/.test(JSON.stringify(x)));
   });
 }
+
 async function verifyAdmin(req: Request) {
   const auth = req.headers.get("Authorization") || "";
   const jwt = auth.replace(/^Bearer\s+/i, "");
@@ -56,6 +58,7 @@ async function verifyAdmin(req: Request) {
   if (profile?.platform_role !== "super_admin") throw new Error("Super Admin access required");
   return { admin, user };
 }
+
 async function updateCampaignCounts(admin: any, campaignId: string) {
   const { data: recs } = await admin.from("whatsapp_campaign_recipients").select("status").eq("campaign_id", campaignId);
   const all = recs || [];
@@ -71,6 +74,7 @@ async function updateCampaignCounts(admin: any, campaignId: string) {
     status, completed_at: pending ? null : new Date().toISOString()
   }).eq("id", campaignId);
 }
+
 async function webhook(req: Request) {
   if (req.method === "GET") {
     const u = new URL(req.url);
@@ -94,6 +98,7 @@ async function webhook(req: Request) {
   let signatureDiff = 0;
   for (let i = 0; i < signature.length; i++) signatureDiff |= signature.charCodeAt(i) ^ expectedSignature.charCodeAt(i);
   if (signatureDiff !== 0) return new Response("Unauthorized", { status: 401, headers: cors });
+
   const payload = JSON.parse(raw);
   const admin = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
   for (const entry of payload.entry || []) for (const change of entry.changes || []) {
@@ -102,17 +107,13 @@ async function webhook(req: Request) {
       const textBody = msg.text?.body || "";
       if (isOptOut(textBody)) {
         const phone = e164(msg.from || "");
-        if (phone) {
-          const { data: shops } = await admin.from("shops").select("id,phone");
-          for (const shop of shops || []) {
-            if (e164(shop.phone || "") !== phone) continue;
-            await admin.from("whatsapp_shop_preferences").upsert({
-              shop_id: shop.id, phone_e164: phone, consent_status: "opted_out",
-              opted_out_at: new Date().toISOString(), consent_source: "inbound_whatsapp_stop",
-              consent_evidence: textBody.slice(0,500), updated_at: new Date().toISOString()
-            }, { onConflict: "shop_id" });
-          }
-        }
+        if (phone) await admin.from("whatsapp_contacts").update({
+          consent_status: "opted_out",
+          opted_out_at: new Date().toISOString(),
+          consent_source: "inbound_whatsapp_stop",
+          consent_evidence: textBody.slice(0,500),
+          updated_at: new Date().toISOString()
+        }).eq("phone_e164", phone);
       }
     }
     for (const status of value.statuses || []) {
@@ -128,56 +129,74 @@ async function webhook(req: Request) {
   }
   return new Response("EVENT_RECEIVED", { status: 200, headers: cors });
 }
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const url = new URL(req.url);
-  if (url.pathname.endsWith("/whatsapp-campaigns") && req.method === "GET" && url.searchParams.has("hub.mode")) return webhook(req);
-  if (url.pathname.endsWith("/whatsapp-campaigns") && req.method === "POST" && req.headers.has("x-hub-signature-256")) return webhook(req);
-  if (url.pathname.endsWith("/whatsapp-campaigns") && req.method === "GET" && url.searchParams.has("hub.challenge")) return webhook(req);
+  if (req.method === "GET" && url.searchParams.has("hub.mode")) return webhook(req);
+  if (req.method === "POST" && req.headers.has("x-hub-signature-256")) return webhook(req);
   try {
     const { admin, user } = await verifyAdmin(req);
     const body = req.method === "POST" ? await req.json() : {};
     const action = body.action || url.searchParams.get("action") || "list";
+
     if (action === "list") {
-      const [{ data: shops, error: se }, { data: prefs }, { data: campaigns }] = await Promise.all([
-        admin.from("shops").select("id,name,phone,status,is_published,industry_category,created_at").order("created_at",{ascending:false}),
-        admin.from("whatsapp_shop_preferences").select("*"),
+      const [{ data: contacts, error: ce }, { data: campaigns, error: ca }] = await Promise.all([
+        admin.from("whatsapp_contacts").select("*").order("created_at",{ascending:false}),
         admin.from("whatsapp_campaigns").select("*").order("created_at",{ascending:false}).limit(50)
       ]);
-      if (se) throw se;
-      return json({ shops: shops || [], preferences: prefs || [], campaigns: campaigns || [] });
+      if (ce) throw ce;
+      if (ca) throw ca;
+      return json({ contacts: contacts || [], campaigns: campaigns || [] });
     }
     if (action === "templates") return json({ templates: await metaTemplates() });
+
+    if (action === "import_contacts") {
+      const input = Array.isArray(body.contacts) ? body.contacts : [];
+      if (!input.length || input.length > 500) throw new Error("Import between 1 and 500 contacts per batch");
+      const records = input.map((item: any) => {
+        const name = String(item.business_name || item.name || "").trim().slice(0,160);
+        const phone = e164(String(item.phone || item.phone_e164 || ""));
+        const category = String(item.industry_category || item.category || "Other").trim().slice(0,80) || "Other";
+        if (!name || !phone) throw new Error("Each row needs a business name and a valid phone number");
+        return { business_name:name, phone_e164:phone, industry_category:category, consent_status:"unknown", created_by:user.id, updated_by:user.id };
+      });
+      const unique = [...new Map(records.map((r: any) => [r.phone_e164,r])).values()];
+      const { data, error } = await admin.from("whatsapp_contacts").upsert(unique,{onConflict:"phone_e164",ignoreDuplicates:true}).select("id");
+      if (error) throw error;
+      return json({ ok:true, imported:(data||[]).length, duplicates:unique.length-(data||[]).length, total_rows:input.length });
+    }
+
     if (action === "set_category") {
       const category = String(body.category || "").trim().slice(0,80);
-      if (!body.shop_id || !category) throw new Error("Shop and category are required");
-      const { error } = await admin.from("shops").update({ industry_category: category }).eq("id", body.shop_id);
+      if (!body.contact_id || !category) throw new Error("Contact and category are required");
+      const { error } = await admin.from("whatsapp_contacts").update({industry_category:category,updated_by:user.id,updated_at:new Date().toISOString()}).eq("id",body.contact_id);
       if (error) throw error;
-      return json({ ok: true });
+      return json({ ok:true });
     }
+
     if (action === "set_preference") {
-      const shopId = String(body.shop_id || "");
+      const contactId = String(body.contact_id || "");
       const status = String(body.consent_status || "");
-      if (!shopId || !["opted_in","opted_out","unknown"].includes(status)) throw new Error("Invalid shop preference");
-      const { data: shop, error: shopError } = await admin.from("shops").select("id,phone").eq("id",shopId).single();
-      if (shopError || !shop) throw new Error("Shop not found");
-      const phone = e164(shop.phone || "");
-      if (!phone) throw new Error("Shop phone is not a valid international number; add country code and retry");
+      if (!contactId || !["opted_in","opted_out","unknown"].includes(status)) throw new Error("Invalid contact preference");
+      const { data: contact, error: contactError } = await admin.from("whatsapp_contacts").select("id").eq("id",contactId).single();
+      if (contactError || !contact) throw new Error("Contact not found");
       if (status === "opted_in" && (!String(body.consent_source || "").trim() || !String(body.consent_evidence || "").trim())) throw new Error("Opt-in requires source and evidence");
-      const { error } = await admin.from("whatsapp_shop_preferences").upsert({
-        shop_id: shopId, phone_e164: phone, consent_status: status,
-        consent_source: String(body.consent_source || "").slice(0,160) || null,
-        consent_evidence: String(body.consent_evidence || "").slice(0,500) || null,
-        consent_recorded_at: status === "opted_in" ? new Date().toISOString() : null,
-        opted_out_at: status === "opted_out" ? new Date().toISOString() : null,
-        updated_by: user.id, updated_at: new Date().toISOString()
-      }, { onConflict: "shop_id" });
+      const { error } = await admin.from("whatsapp_contacts").update({
+        consent_status:status,
+        consent_source:String(body.consent_source || "").slice(0,160) || null,
+        consent_evidence:String(body.consent_evidence || "").slice(0,500) || null,
+        consent_recorded_at:status==="opted_in"?new Date().toISOString():null,
+        opted_out_at:status==="opted_out"?new Date().toISOString():null,
+        updated_by:user.id,updated_at:new Date().toISOString()
+      }).eq("id",contactId);
       if (error) throw error;
-      return json({ ok: true });
+      return json({ok:true});
     }
+
     if (action === "create_campaign") {
-      const ids = Array.isArray(body.shop_ids) ? [...new Set(body.shop_ids.map(String))] : [];
-      if (!ids.length || ids.length > 25) throw new Error("Select between 1 and 25 shops per campaign");
+      const ids = Array.isArray(body.contact_ids) ? [...new Set(body.contact_ids.map(String))] : [];
+      if (!ids.length || ids.length > 25) throw new Error("Select between 1 and 25 contacts per campaign");
       const campaignName = String(body.campaign_name || "").trim().slice(0,120);
       const templateName = String(body.template_name || "").trim();
       const language = String(body.template_language || "").trim();
@@ -189,45 +208,41 @@ Deno.serve(async (req) => {
       const bodyText = String(bodyComponent?.text || "");
       const nums = [...bodyText.matchAll(/\{\{([0-9]+)\}\}/g)].map(m => Number(m[1]));
       const vars = body.variable_map || {};
-      const [{ data: shops, error: shopError }, { data: prefs, error: prefError }] = await Promise.all([
-        admin.from("shops").select("id,name,phone,industry_category,status,is_published").in("id",ids),
-        admin.from("whatsapp_shop_preferences").select("shop_id,phone_e164,consent_status").in("shop_id",ids)
-      ]);
-      if (shopError) throw shopError;
-      if (prefError) throw prefError;
-      const prefMap = new Map((prefs || []).map((p: any) => [p.shop_id,p]));
-      const recipients = (shops || []).map((shop: any) => {
-        const pref = prefMap.get(shop.id) as any;
-        if (!pref || pref.consent_status !== "opted_in") throw new Error(shop.name + ": marketing consent not recorded");
-        if (shop.status !== "active") throw new Error(shop.name + ": shop is not active");
-        if (!pref.phone_e164) throw new Error(shop.name + ": valid WhatsApp phone missing");
-        if (e164(shop.phone || "") !== pref.phone_e164) throw new Error(shop.name + ": phone number changed; record consent again for the current number");
+      const { data: contacts, error } = await admin.from("whatsapp_contacts").select("*").in("id",ids);
+      if (error) throw error;
+      const contactMap = new Map((contacts || []).map((c: any) => [c.id,c]));
+      const recipients = ids.map((id: string) => {
+        const contact = contactMap.get(id) as any;
+        if (!contact) throw new Error("A selected contact no longer exists");
+        if (contact.consent_status !== "opted_in") throw new Error(contact.business_name + ": marketing consent not recorded");
+        if (!contact.phone_e164) throw new Error(contact.business_name + ": valid WhatsApp phone missing");
         const parameters = nums.map((n: number) => {
           const raw = vars[String(n)] ?? (n === 1 ? "__SHOP_NAME__" : "");
-          if (raw === "__SHOP_NAME__") return shop.name;
+          if (raw === "__SHOP_NAME__") return contact.business_name;
           if (!String(raw).trim()) throw new Error("Template variable {{"+n+"}} needs a value");
           return String(raw).slice(0,1024);
         });
-        return { shop_id: shop.id, shop_name: shop.name, industry_category: shop.industry_category, phone_e164: pref.phone_e164, template_parameters: parameters };
+        return { contact_id:contact.id, business_name:contact.business_name, industry_category:contact.industry_category, phone_e164:contact.phone_e164, template_parameters:parameters };
       });
       const { data: campaign, error: campaignError } = await admin.from("whatsapp_campaigns").insert({
-        campaign_name: campaignName, template_name: templateName, template_language: language,
-        template_category: template.category || "MARKETING", template_body: bodyText,
-        status: "queued", recipient_count: recipients.length, created_by: user.id
+        campaign_name:campaignName,template_name:templateName,template_language:language,
+        template_category:template.category||"MARKETING",template_body:bodyText,
+        status:"queued",recipient_count:recipients.length,created_by:user.id
       }).select("*").single();
       if (campaignError) throw campaignError;
-      const { error: recipientError } = await admin.from("whatsapp_campaign_recipients").insert(recipients.map(r => ({ ...r, campaign_id: campaign.id })));
+      const { error: recipientError } = await admin.from("whatsapp_campaign_recipients").insert(recipients.map(r=>({...r,campaign_id:campaign.id})));
       if (recipientError) {
         await admin.from("whatsapp_campaigns").delete().eq("id",campaign.id);
         throw recipientError;
       }
-      return json({ ok: true, campaign });
+      return json({ok:true,campaign});
     }
+
     if (action === "send_campaign") {
       const campaignId = String(body.campaign_id || "");
       const { data: campaign, error: ce } = await admin.from("whatsapp_campaigns").select("*").eq("id",campaignId).single();
       if (ce || !campaign) throw new Error("Campaign not found");
-      if (campaign.status !== "queued" && campaign.status !== "completed_with_errors" && campaign.status !== "failed") throw new Error("Campaign is not ready to send");
+      if (!["queued","completed_with_errors","failed"].includes(campaign.status)) throw new Error("Campaign is not ready to send");
       const stillApproved = await metaTemplates();
       if (!stillApproved.some((t: any) => t.name === campaign.template_name && t.language === campaign.template_language)) throw new Error("Template is no longer APPROVED or is not supported for sending");
       const { data: recs, error: re } = await admin.from("whatsapp_campaign_recipients").select("*").eq("campaign_id",campaignId).in("status",["pending","failed"]).limit(25);
@@ -236,58 +251,50 @@ Deno.serve(async (req) => {
       const token = env("META_WHATSAPP_ACCESS_TOKEN");
       const phoneId = env("META_WHATSAPP_PHONE_NUMBER_ID");
       if (!token || !phoneId) throw new Error("Meta access token or Phone Number ID secret is missing");
-      await admin.from("whatsapp_campaigns").update({ status:"sending", started_at: campaign.started_at || new Date().toISOString() }).eq("id",campaignId);
+      await admin.from("whatsapp_campaigns").update({status:"sending",started_at:campaign.started_at||new Date().toISOString()}).eq("id",campaignId);
       let sentNow = 0;
       for (const recipient of recs) {
-        const [{ data: pref }, { data: currentShop }] = await Promise.all([
-          admin.from("whatsapp_shop_preferences").select("consent_status,phone_e164").eq("shop_id",recipient.shop_id).maybeSingle(),
-          admin.from("shops").select("phone").eq("id",recipient.shop_id).maybeSingle()
-        ]);
-        const currentPhone = e164(currentShop?.phone || "");
-        if (currentPhone && currentPhone !== pref?.phone_e164) {
-          await admin.from("whatsapp_shop_preferences").update({
-            phone_e164: currentPhone, consent_status: "unknown", consent_source: "phone_changed_reconsent_required",
-            consent_evidence: null, consent_recorded_at: null, opted_out_at: null, updated_at: new Date().toISOString()
-          }).eq("shop_id",recipient.shop_id);
-        }
-        if (!pref || pref.consent_status !== "opted_in" || pref.phone_e164 !== recipient.phone_e164 || currentPhone !== recipient.phone_e164) {
-          await admin.from("whatsapp_campaign_recipients").update({ status:"opted_out", error_message:"Suppressed: current consent is not opted in", updated_at:new Date().toISOString() }).eq("id",recipient.id);
+        const { data: contact } = await admin.from("whatsapp_contacts").select("consent_status,phone_e164").eq("id",recipient.contact_id).maybeSingle();
+        if (!contact || contact.consent_status !== "opted_in" || contact.phone_e164 !== recipient.phone_e164) {
+          await admin.from("whatsapp_campaign_recipients").update({status:"opted_out",error_message:"Suppressed: current consent is not opted in or phone changed",updated_at:new Date().toISOString()}).eq("id",recipient.id);
           continue;
         }
-        const { data: claimed } = await admin.from("whatsapp_campaign_recipients").update({ status:"sending", updated_at:new Date().toISOString() }).eq("id",recipient.id).eq("status",recipient.status).select("id");
+        const { data: claimed } = await admin.from("whatsapp_campaign_recipients").update({status:"sending",updated_at:new Date().toISOString()}).eq("id",recipient.id).eq("status",recipient.status).select("id");
         if (!claimed?.length) continue;
         const payload = {
-          messaging_product:"whatsapp", recipient_type:"individual", to:digits(recipient.phone_e164), type:"template",
-          template:{ name:campaign.template_name, language:{ code:campaign.template_language },
-            ...(recipient.template_parameters?.length ? { components:[{ type:"body", parameters:recipient.template_parameters.map((text: string)=>({type:"text",text})) }] } : {}) }
+          messaging_product:"whatsapp",recipient_type:"individual",to:digits(recipient.phone_e164),type:"template",
+          template:{name:campaign.template_name,language:{code:campaign.template_language},
+            ...(recipient.template_parameters?.length?{components:[{type:"body",parameters:recipient.template_parameters.map((text: string)=>({type:"text",text}))}]}:{})}
         };
         try {
           const response = await fetch(graphBase()+"/"+encodeURIComponent(phoneId)+"/messages",{method:"POST",headers:metaHeaders(),body:JSON.stringify(payload)});
           const result = await response.json();
           if (!response.ok) {
-            await admin.from("whatsapp_campaign_recipients").update({ status:"failed",error_code:String(result?.error?.code || "META_ERROR"),error_message:String(result?.error?.message || "Meta send failed").slice(0,500),updated_at:new Date().toISOString() }).eq("id",recipient.id);
+            await admin.from("whatsapp_campaign_recipients").update({status:"failed",error_code:String(result?.error?.code||"META_ERROR"),error_message:String(result?.error?.message||"Meta send failed").slice(0,500),updated_at:new Date().toISOString()}).eq("id",recipient.id).eq("status","sending");
           } else {
-            await admin.from("whatsapp_campaign_recipients").update({ status:"sent",meta_message_id:result?.messages?.[0]?.id || null,sent_at:new Date().toISOString(),error_code:null,error_message:null,updated_at:new Date().toISOString() }).eq("id",recipient.id).eq("status","sending");
+            await admin.from("whatsapp_campaign_recipients").update({status:"sent",meta_message_id:result?.messages?.[0]?.id||null,sent_at:new Date().toISOString(),error_code:null,error_message:null,updated_at:new Date().toISOString()}).eq("id",recipient.id).eq("status","sending");
             sentNow++;
           }
         } catch (err) {
-          await admin.from("whatsapp_campaign_recipients").update({ status:"failed",error_code:"NETWORK_ERROR",error_message:String(err).slice(0,500),updated_at:new Date().toISOString() }).eq("id",recipient.id);
+          await admin.from("whatsapp_campaign_recipients").update({status:"failed",error_code:"NETWORK_ERROR",error_message:String(err).slice(0,500),updated_at:new Date().toISOString()}).eq("id",recipient.id).eq("status","sending");
         }
       }
       await updateCampaignCounts(admin,campaignId);
-      return json({ ok:true, sent_now:sentNow, processed:recs.length });
+      return json({ok:true,sent_now:sentNow,processed:recs.length});
     }
+
     if (action === "campaign_detail") {
       const id = String(body.campaign_id || "");
       const [{ data: campaign, error: ce }, { data: recipients, error: re }] = await Promise.all([
         admin.from("whatsapp_campaigns").select("*").eq("id",id).single(),
-        admin.from("whatsapp_campaign_recipients").select("*").eq("campaign_id",id).order("shop_name")
+        admin.from("whatsapp_campaign_recipients").select("*").eq("campaign_id",id).order("business_name")
       ]);
-      if (ce) throw ce; if (re) throw re;
-      return json({ campaign, recipients: recipients || [] });
+      if (ce) throw ce;
+      if (re) throw re;
+      return json({campaign,recipients:recipients||[]});
     }
     throw new Error("Unknown action");
   } catch (err) {
-    return json({ error: String((err as any)?.message || err) }, 400);
+    return json({error:String((err as any)?.message||err)},400);
   }
 });
