@@ -128,7 +128,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 | 021 | Revoke direct browser deletion of orders | Applied; authenticated and anon delete privileges false |
 | 022 | Secure initial shop registration | Applied; guard ready=true, authenticated execute=false |
 | 023 | Revoke direct browser deletion of shops and global categories | Applied; all four privilege checks false |
-| 024 | Multi-destination delivery and transporter receipt proof | User confirmed all three database verification checks true |
+| 024 | Multi-destination delivery and transporter receipt proof | User confirmed all three database verification checks true |\n| 025 | Reservation expiry, customer cancellation and Local Logistics cancellation | Committed; SQL application pending |
 
 ## External dependencies — not represented as completed
 
@@ -162,4 +162,14 @@ Never mark an item complete solely because code was committed. Require the relev
 - [x] MYDIGI delivery partner can submit a transporter/station receipt photo with a required receipt or handover reference.
 - [x] Run migration 024 in Supabase; user confirmed all three returned checks true.
 - [ ] Test direct-recipient OTP and transporter-receipt handover separately during the formal end-to-end test.
-- [ ] Confirm the latest GitHub Pages deployment before testing the live checkout.
+- [ ] Run migration 025 in Supabase and confirm all six verification fields.\n- [ ] Confirm the latest GitHub Pages deployment before testing the live checkout.
+
+
+### Reservation expiry and cancellation — implementation status
+
+- [x] Customer can cancel an order only before shop acceptance; reserved stock is released.
+- [x] Expired or incomplete stock reservations prevent acceptance and cancel the stale order.
+- [x] Customer order history and shop dashboard trigger a permission-scoped expiry sweep.
+- [x] Local Logistics requester/admin cancellation is limited to before pickup.
+- [ ] Run migration 025 and verify all six returned checks.
+- [ ] Test expiry, customer cancellation, shop acceptance race and Local Logistics cancellation during the formal test phase.
