@@ -35,10 +35,10 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 - [x] Migration 013 blocks direct partner "delivered" status updates.
 - [x] Delivery partner UI committed with OTP entry, camera/photo upload and drawn-signature option.
 - [x] Customer order page committed with OTP request and proof visibility.
-- [ ] Verify latest GitHub Pages deployment includes these changes.
-- [ ] User must run migration 013 in Supabase SQL Editor.
-- [ ] Confirm all migration 013 verification results are true.
-- [ ] Add/verify shop-owner proof visibility in the shop dashboard.
+- [ ] Verify latest GitHub Pages deployment includes the latest shop-dashboard proof update.
+- [x] User ran migration 013 in Supabase SQL Editor.
+- [x] All five migration 013 verification results returned true.
+- [x] Added shop-owner proof visibility to the shop dashboard (committed; live deployment still to verify).
 - [ ] Review storage policy behavior and signed proof access with customer, shop manager, assigned partner and Super Admin test accounts.
 - [ ] Add provider-based SMS/WhatsApp OTP delivery before production. Current OTP is displayed to the signed-in customer in-app.
 - [ ] Review OTP expiry, retry/lockout, replacement OTP and failure handling during controlled testing.
@@ -102,7 +102,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 | 010 | Subscription entitlements | User reported applied |
 | 011 | Table grants and RLS recursion fix | Applied; verification shared |
 | 012 | Local Logistics | Applied; all four verification fields true |
-| 013 | Standard customer-order proof of delivery | Committed; NOT YET RUN |
+| 013 | Standard customer-order proof of delivery | Applied; all five verification fields true |
 
 ## External dependencies — not represented as completed
 
