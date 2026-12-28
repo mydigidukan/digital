@@ -89,7 +89,11 @@ async function webhook(req: Request) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(raw)));
   const hex = [...mac].map(b => b.toString(16).padStart(2,"0")).join("");
-  if (signature !== "sha256=" + hex) return new Response("Unauthorized", { status: 401, headers: cors });
+  const expectedSignature = "sha256=" + hex;
+  if (signature.length !== expectedSignature.length) return new Response("Unauthorized", { status: 401, headers: cors });
+  let signatureDiff = 0;
+  for (let i = 0; i < signature.length; i++) signatureDiff |= signature.charCodeAt(i) ^ expectedSignature.charCodeAt(i);
+  if (signatureDiff !== 0) return new Response("Unauthorized", { status: 401, headers: cors });
   const payload = JSON.parse(raw);
   const admin = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
   for (const entry of payload.entry || []) for (const change of entry.changes || []) {
