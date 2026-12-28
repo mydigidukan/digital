@@ -197,6 +197,7 @@ Deno.serve(async (req) => {
         if (!pref || pref.consent_status !== "opted_in") throw new Error(shop.name + ": marketing consent not recorded");
         if (shop.status !== "active") throw new Error(shop.name + ": shop is not active");
         if (!pref.phone_e164) throw new Error(shop.name + ": valid WhatsApp phone missing");
+        if (e164(shop.phone || "") !== pref.phone_e164) throw new Error(shop.name + ": phone number changed; record consent again for the current number");
         const parameters = nums.map((n: number) => {
           const raw = vars[String(n)] ?? (n === 1 ? "__SHOP_NAME__" : "");
           if (raw === "__SHOP_NAME__") return shop.name;
@@ -234,8 +235,18 @@ Deno.serve(async (req) => {
       await admin.from("whatsapp_campaigns").update({ status:"sending", started_at: campaign.started_at || new Date().toISOString() }).eq("id",campaignId);
       let sentNow = 0;
       for (const recipient of recs) {
-        const { data: pref } = await admin.from("whatsapp_shop_preferences").select("consent_status,phone_e164").eq("shop_id",recipient.shop_id).maybeSingle();
-        if (!pref || pref.consent_status !== "opted_in" || pref.phone_e164 !== recipient.phone_e164) {
+        const [{ data: pref }, { data: currentShop }] = await Promise.all([
+          admin.from("whatsapp_shop_preferences").select("consent_status,phone_e164").eq("shop_id",recipient.shop_id).maybeSingle(),
+          admin.from("shops").select("phone").eq("id",recipient.shop_id).maybeSingle()
+        ]);
+        const currentPhone = e164(currentShop?.phone || "");
+        if (currentPhone && currentPhone !== pref?.phone_e164) {
+          await admin.from("whatsapp_shop_preferences").update({
+            phone_e164: currentPhone, consent_status: "unknown", consent_source: "phone_changed_reconsent_required",
+            consent_evidence: null, consent_recorded_at: null, opted_out_at: null, updated_at: new Date().toISOString()
+          }).eq("shop_id",recipient.shop_id);
+        }
+        if (!pref || pref.consent_status !== "opted_in" || pref.phone_e164 !== recipient.phone_e164 || currentPhone !== recipient.phone_e164) {
           await admin.from("whatsapp_campaign_recipients").update({ status:"opted_out", error_message:"Suppressed: current consent is not opted in", updated_at:new Date().toISOString() }).eq("id",recipient.id);
           continue;
         }
