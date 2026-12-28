@@ -10,14 +10,16 @@ const json = (body: unknown, status = 200) =>
 const env = (key: string) => Deno.env.get(key) || "";
 const digits = (v: string) => v.replace(/[^0-9]/g, "");
 const e164 = (v: string) => {
-  const d = digits(v);
+  let d = digits(v);
+  if (d.length === 10) d = "91" + d;
+  else if (d.length === 11 && d.startsWith("0")) d = "91" + d.slice(1);
   if (d.length < 8 || d.length > 15) return "";
   return "+" + d;
 };
-const stopWords = new Set(["stop","unsubscribe","cancel","end","quit","no more","dont message","don't message","do not message","band karo","mat bhejo","message mat bhejo","mana","नहीं भेजें","बंद करो","मैसेज मत भेजो"]);
+const stopWords = new Set(["stop","unsubscribe","cancel","end","quit","no more","dont message","don't message","do not message","band karo","mat bhejo","message mat bhejo","mana","नहीं भेजें","बंद करो","मैसेज मत भेजो","nahi chahiye","नहीं चाहिए","मत भेजो"]);
 const isOptOut = (text: string) => {
   const t = text.trim().toLowerCase().replace(/\s+/g, " ");
-  return stopWords.has(t) || /^(stop|unsubscribe|no\s+more|don't\s+send|do not send|band\s+karo|mat\s+bhejo)\b/i.test(t);
+  return stopWords.has(t) || /^(stop|unsubscribe|no\s+more|don't\s+send|do not send|band\s+karo|mat\s+bhejo|message\s+mat\s+bhejo|nahi\s+chahiye)\b/i.test(t);
 };
 const graphBase = () => {
   const version = env("META_GRAPH_API_VERSION");
@@ -32,7 +34,13 @@ async function metaTemplates() {
   const r = await fetch(graphBase() + "/" + encodeURIComponent(waba) + "/message_templates?fields=name,status,language,category,components&limit=100", { headers: metaHeaders() });
   const data = await r.json();
   if (!r.ok) throw new Error(data?.error?.message || "Meta template lookup failed");
-  return (data.data || []).filter((t: any) => t.status === "APPROVED");
+  return (data.data || []).filter((t: any) => {
+    if (t.status !== "APPROVED") return false;
+    const components = t.components || [];
+    const header = components.find((x: any) => x.type === "HEADER");
+    if (header && header.format && header.format !== "TEXT") return false;
+    return components.every((x: any) => x.type === "BODY" || !/\{\{[0-9]+\}\}/.test(JSON.stringify(x)));
+  });
 }
 async function verifyAdmin(req: Request) {
   const auth = req.headers.get("Authorization") || "";
@@ -214,6 +222,8 @@ Deno.serve(async (req) => {
       const { data: campaign, error: ce } = await admin.from("whatsapp_campaigns").select("*").eq("id",campaignId).single();
       if (ce || !campaign) throw new Error("Campaign not found");
       if (campaign.status !== "queued" && campaign.status !== "completed_with_errors") throw new Error("Campaign is not ready to send");
+      const stillApproved = await metaTemplates();
+      if (!stillApproved.some((t: any) => t.name === campaign.template_name && t.language === campaign.template_language)) throw new Error("Template is no longer APPROVED or is not supported for sending");
       const { data: recs, error: re } = await admin.from("whatsapp_campaign_recipients").select("*").eq("campaign_id",campaignId).in("status",["pending","failed"]).limit(25);
       if (re) throw re;
       if (!recs?.length) throw new Error("No pending recipients to send");
@@ -240,7 +250,7 @@ Deno.serve(async (req) => {
           if (!response.ok) {
             await admin.from("whatsapp_campaign_recipients").update({ status:"failed",error_code:String(result?.error?.code || "META_ERROR"),error_message:String(result?.error?.message || "Meta send failed").slice(0,500),updated_at:new Date().toISOString() }).eq("id",recipient.id);
           } else {
-            await admin.from("whatsapp_campaign_recipients").update({ status:"sent",meta_message_id:result?.messages?.[0]?.id || null,sent_at:new Date().toISOString(),error_code:null,error_message:null,updated_at:new Date().toISOString() }).eq("id",recipient.id);
+            await admin.from("whatsapp_campaign_recipients").update({ status:"sent",meta_message_id:result?.messages?.[0]?.id || null,sent_at:new Date().toISOString(),error_code:null,error_message:null,updated_at:new Date().toISOString() }).eq("id",recipient.id).eq("status","sending");
             sentNow++;
           }
         } catch (err) {
