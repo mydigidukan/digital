@@ -128,7 +128,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 | 021 | Revoke direct browser deletion of orders | Applied; authenticated and anon delete privileges false |
 | 022 | Secure initial shop registration | Applied; guard ready=true, authenticated execute=false |
 | 023 | Revoke direct browser deletion of shops and global categories | Applied; all four privilege checks false |
-| 024 | Multi-destination delivery and transporter receipt proof | Committed; SQL application pending |
+| 024 | Multi-destination delivery and transporter receipt proof | User confirmed all three database verification checks true |
 
 ## External dependencies — not represented as completed
 
@@ -160,6 +160,6 @@ Never mark an item complete solely because code was committed. Require the relev
 - [x] Checkout UI now offers home, office/business, bus stand, railway station, transporter, logistics-agency/drop point and other destinations.
 - [x] Destination name, full address and optional receiver details are shown to the shop owner, assigned delivery partner and customer order history.
 - [x] MYDIGI delivery partner can submit a transporter/station receipt photo with a required receipt or handover reference.
-- [ ] Run migration 024 in Supabase and verify all three returned checks.
+- [x] Run migration 024 in Supabase; user confirmed all three returned checks true.
 - [ ] Test direct-recipient OTP and transporter-receipt handover separately during the formal end-to-end test.
 - [ ] Confirm the latest GitHub Pages deployment before testing the live checkout.
