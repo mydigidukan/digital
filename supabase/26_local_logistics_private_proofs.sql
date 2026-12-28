@@ -86,7 +86,7 @@ begin
    where id=p_job_id;
 
  elsif p_new_status='handed_over' and v_job.status='picked_up' then
-   if p_handover_method not in ('otp','photo','signature','receipt') then
+   if p_handover_method not in ('photo','signature','receipt') then
      raise exception 'Select a valid handover proof method';
    end if;
    if p_handover_method in ('otp','receipt') and nullif(trim(coalesce(p_handover_reference,'')),'') is null then
