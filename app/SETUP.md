@@ -26,7 +26,8 @@ In Supabase Dashboard → SQL Editor, run each complete file from this repositor
 4. `supabase/04_secure_customer_checkout.sql` — secure customer checkout RPC.
 5. `supabase/05_stock_reservation_and_shop_acceptance.sql` — stock reservation plus shop accept/reject RPCs.
 6. `supabase/06_shop_order_progress.sql` — secure order progression from accepted through preparation, ready, dispatch and delivery/collection.
-7. `supabase/07_platform_delivery_assignments.sql` — delivery-partner registration/assignment and partner status RPC foundation.
+7. `supabase/07_platform_delivery_assignments.sql`
+8. `supabase/08_delivery_partner_read_access.sql` — delivery-partner registration/assignment and partner status RPC foundation.
 
 Do not skip or reorder migrations. Re-running a migration may not be safe if it contains one-time policies/triggers; inspect any SQL error before retrying. The GitHub deployment does not execute Supabase SQL automatically.
 
@@ -68,3 +69,9 @@ Verify that exactly one profile row was updated. Do not disable this protection 
 
 ## Image uploads
 The shop-media bucket accepts JPG, PNG and WebP images with a 5 MB per-file limit. Upload permissions are tenant-scoped; do not make the bucket or tenant folders broadly writable. Owners can upload from a mobile camera or gallery through the browser file picker.
+
+
+## Delivery screens
+- Super Admin dispatch: `/app/admin/delivery/`
+- Delivery partner dashboard: `/app/delivery/`
+- Run migration 008 after migration 007. Partner accounts must already exist as normal MYDIGI login profiles before the Super Admin registers them as delivery partners. These screens depend on migrations 007 and 008 being applied in Supabase.
