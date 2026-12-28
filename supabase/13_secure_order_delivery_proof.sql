@@ -173,13 +173,13 @@ begin
   end if;
 
   v_otp := lpad(((
-    get_byte(gen_random_bytes(3),0)::bigint * 65536
-    + get_byte(gen_random_bytes(3),1)::bigint * 256
-    + get_byte(gen_random_bytes(3),2)::bigint
+    get_byte(extensions.gen_random_bytes(3),0)::bigint * 65536
+    + get_byte(extensions.gen_random_bytes(3),1)::bigint * 256
+    + get_byte(extensions.gen_random_bytes(3),2)::bigint
   ) % 1000000)::text,6,'0');
 
   insert into public.order_delivery_otps(order_id,customer_id,otp_hash,expires_at,attempts,created_at,verified_at)
-  values(p_order_id,auth.uid(),crypt(v_otp,gen_salt('bf')),now()+interval '10 minutes',0,now(),null)
+  values(p_order_id,auth.uid(),extensions.crypt(v_otp,extensions.gen_salt('bf')),now()+interval '10 minutes',0,now(),null)
   on conflict(order_id) do update
     set customer_id=excluded.customer_id,otp_hash=excluded.otp_hash,
         expires_at=excluded.expires_at,attempts=0,created_at=now(),verified_at=null;
@@ -217,7 +217,7 @@ begin
     raise exception 'Customer OTP is missing or expired. Ask the customer to request a new OTP.';
   end if;
   if v_otp.attempts>=5 then raise exception 'OTP attempt limit reached. Request a new OTP.'; end if;
-  if p_otp is null or p_otp !~ '^[0-9]{6}$' or crypt(p_otp,v_otp.otp_hash)<>v_otp.otp_hash then
+  if p_otp is null or p_otp !~ '^[0-9]{6}$' or extensions.crypt(p_otp,v_otp.otp_hash)<>v_otp.otp_hash then
     update public.order_delivery_otps set attempts=attempts+1 where order_id=p_order_id;
     raise exception 'Incorrect OTP';
   end if;
