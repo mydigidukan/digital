@@ -38,6 +38,7 @@ In Supabase Dashboard → SQL Editor, run each complete file from this repositor
 16. `supabase/16_restrict_delivery_proof_upload.sql` — restricts private proof uploads to an active partner's picked-up, dispatched MYDIGI delivery.
 17. `supabase/17_active_partner_cod_visibility.sql` — removes COD history visibility from inactive delivery partners.
 18. `supabase/18_force_secure_checkout_rpc.sql` — revokes direct order/order-item inserts and requires customers to use the validated checkout RPC.
+19. `supabase/19_force_order_changes_through_rpcs.sql` — revokes direct browser updates to orders and order items; validated RPCs remain available.
 
 Do not skip or reorder migrations. Re-running a migration may not be safe if it contains one-time policies/triggers; inspect any SQL error before retrying. The GitHub deployment does not execute Supabase SQL automatically.
 
@@ -126,3 +127,8 @@ Migration 017 updates the COD collection read policy so delivery-partner visibil
 ### Migration 018 — secure checkout enforcement
 
 Migration 018 removes direct `INSERT` privileges on `orders` and `order_items` for browser roles and drops the permissive customer insert policies. Authenticated customers continue to place orders through `place_customer_order(...)`, which validates the shop, product, price and available stock inside the database. Run after migration 017 and confirm both direct-insert privilege checks are false, both insert-policy removal checks are true, and `secure_checkout_rpc_executable=true`.
+
+
+### Migration 019 — order mutation through validated RPCs
+
+Migration 019 revokes direct browser `UPDATE` privileges on `orders` and `order_items`. Shop order progression, acceptance/rejection, delivery status, COD recording and settlement continue through their authenticated SECURITY DEFINER RPCs. This prevents shop clients from directly changing protected order fields such as totals, payment state or delivery settings. Run after migration 018 and confirm both direct-update privilege checks are false and all five RPC execution checks are true.
