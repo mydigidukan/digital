@@ -28,7 +28,8 @@ In Supabase Dashboard → SQL Editor, run each complete file from this repositor
 6. `supabase/06_shop_order_progress.sql` — secure order progression from accepted through preparation, ready, dispatch and delivery/collection.
 7. `supabase/07_platform_delivery_assignments.sql`
 8. `supabase/08_delivery_partner_read_access.sql` — assigned delivery-partner read access.
-9. `supabase/09_cod_collection_and_settlement.sql` — secure COD collection records and shop settlement confirmation.
+9. `supabase/09_cod_collection_and_settlement.sql`
+10. `supabase/10_shop_subscriptions.sql` — secure COD collection records and shop settlement confirmation.
 
 Do not skip or reorder migrations. Re-running a migration may not be safe if it contains one-time policies/triggers; inspect any SQL error before retrying. The GitHub deployment does not execute Supabase SQL automatically.
 
@@ -76,3 +77,8 @@ The shop-media bucket accepts JPG, PNG and WebP images with a 5 MB per-file limi
 - Super Admin dispatch: `/app/admin/delivery/`
 - Delivery partner dashboard: `/app/delivery/`
 - Run migrations 008 and 009 after migration 007. Partner accounts must already exist as normal MYDIGI login profiles before the Super Admin registers them as delivery partners. These screens depend on migrations 007 and 008 being applied in Supabase.
+
+
+### Subscription foundation (migration 010)
+
+Creates configurable Starter, Growth and Business plan records and one subscription entitlement per shop. The Super Admin CRM includes a subscription visibility tab. Migration 010 records plan/status dates only; it does not collect subscription payments or automatically suspend shops. Plan prices are placeholders (₹0) and must be configured before commercial launch.
