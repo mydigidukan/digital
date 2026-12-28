@@ -25,6 +25,7 @@ In Supabase Dashboard → SQL Editor, run each complete file from this repositor
 3. `supabase/03_shop_media_storage.sql` — tenant-scoped shop and product image storage bucket/policies.
 4. `supabase/04_secure_customer_checkout.sql` — secure customer checkout RPC.
 5. `supabase/05_stock_reservation_and_shop_acceptance.sql` — stock reservation plus shop accept/reject RPCs.
+6. `supabase/06_shop_order_progress.sql` — secure order progression from accepted through preparation, ready, dispatch and delivery/collection.
 
 Do not skip or reorder migrations. Re-running a migration may not be safe if it contains one-time policies/triggers; inspect any SQL error before retrying. The GitHub deployment does not execute Supabase SQL automatically.
 
@@ -54,11 +55,11 @@ Verify that exactly one profile row was updated. Do not disable this protection 
 - Customer showroom with published shops/products, product photos, a one-shop-per-cart checkout and delivery/pickup choice.
 - Checkout currently requires a signed-in customer and supports COD or shop UPI. The current checkout RPC reserves stock; the shop can accept (commit stock deduction) or reject (release reservation).
 - Customer order history and basic status timeline.
-- Shop-owner dashboard shows recent orders and provides accept/reject actions.
+- Shop-owner dashboard shows recent orders and provides accept/reject, preparation, ready, dispatch and delivery/collection actions. Dispatch actions are limited to shop-controlled delivery; MYDIGI-controlled delivery waits for a future platform dispatch module.
 - Super Admin CRM provides initial shop review/status controls and platform-level listings.
 
 ## Not yet live / important limitations
-- Supabase migrations 001–005 must be run manually before the database-backed workflows can work. A successful GitHub Pages deployment does not mean Supabase is configured.
+- Supabase migrations 001–006 must be run manually before the database-backed workflows can work. A successful GitHub Pages deployment does not mean Supabase is configured.
 - Cashfree gateway / marketplace split settlement is not integrated. MYDIGI must not collect or hold independent shops' funds without the appropriate provider-approved structure.
 - MYDIGI-controlled delivery operations, delivery-partner assignment/settlement, live GPS, COD reconciliation, WhatsApp/SMS/email automation, subscriptions and advanced CRM controls are future stages.
 - GST invoicing, returns/refunds automation, service bookings/quotations and industry-specific workflows are not yet implemented.
