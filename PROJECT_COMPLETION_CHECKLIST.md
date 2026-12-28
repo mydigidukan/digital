@@ -45,7 +45,8 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 - [x] COD visibility audit found inactive delivery partners could still read historical COD records; migration 017 applied and `cod_visibility_policy_ready=true`.
 - [x] Checkout security audit: migration 018 applied; both direct INSERT grants are false, both permissive insert policies are removed, and the secure checkout RPC remains executable.
 - [x] Order mutation security audit: migration 019 applied; direct UPDATE grants on orders/order_items are false and all five order/COD RPC checks are true.
-- [x] Shop-role audit confirmed the profile trigger prevents self-promotion to Super Admin. A separate shop-field guard is now committed as migration 020; SQL application pending.
+- [x] Shop-role audit confirmed the profile trigger prevents self-promotion to Super Admin. Migration 020 shop-field guard applied; both verification values correct.
+- [ ] Migration 021: revoke direct order deletion; committed, SQL application pending.
 - [ ] Review storage policy behavior and signed proof access with customer, shop manager, assigned partner and Super Admin test accounts.
 - [ ] Add provider-based SMS/WhatsApp OTP delivery before production. Current OTP is displayed to the signed-in customer in-app.
 - [ ] Review OTP expiry, retry/lockout, replacement OTP and failure handling during controlled testing.
@@ -78,7 +79,8 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 ### Security and operational hardening
 - [ ] Review every table grant, RLS policy, SECURITY DEFINER function and Storage policy.
 - [x] Migration 019 applied: direct UPDATE privileges on orders/order_items are false; shop status, accept, reject, COD collection and settlement RPCs remain executable.
-- [ ] Migration 020: protect shop ownership, slug and approval/publication fields; committed, SQL application pending.
+- [x] Migration 020 applied: shop ownership, slug and approval/publication fields are protected; `shop_platform_fields_guard_ready=true`, authenticated execute=false.
+- [ ] Migration 021: revoke direct browser deletion of orders; committed, SQL application pending.
 - [x] Migration 018 applied: direct INSERT privileges are false, both permissive insert policies are removed, and secure checkout RPC remains executable.
 - [x] Identified broad direct UPDATE privileges on `orders` and `order_items`; migration 019 revokes them so protected order fields are changed only through validated RPCs (SQL application pending).
 - [ ] Confirm customer A cannot read or modify customer B's orders.
@@ -120,7 +122,8 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 | 017 | Restrict COD history to active assigned partners | Applied; `cod_visibility_policy_ready=true` |
 | 018 | Force customer orders through secure checkout RPC | Applied; all five verification checks correct |
 | 019 | Force order changes through validated RPCs | Applied; direct UPDATE privileges false and all five RPC checks true |
-| 020 | Protect shop ownership and platform review fields | Committed; SQL application pending |
+| 020 | Protect shop ownership and platform review fields | Applied; guard ready=true, authenticated execute=false |
+| 021 | Revoke direct browser deletion of orders | Committed; SQL application pending |
 
 ## External dependencies — not represented as completed
 
@@ -134,7 +137,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 
 - [ ] Verify latest GitHub Actions Pages workflow succeeds for the latest main commit.
 - [ ] Confirm live routes load after deployment, including customer orders and delivery partner.
-- [ ] Confirm Supabase migrations 001–020 are applied and verification queries pass.
+- [ ] Confirm Supabase migrations 001–021 are applied and verification queries pass.
 - [ ] Complete a permission/security review.
 - [ ] Freeze feature scope for the first test release.
 - [ ] Run the formal role-by-role test plan: customer → shop owner → Super Admin → delivery partner → customer proof visibility → Local Logistics.
