@@ -29,9 +29,15 @@ In Supabase Dashboard → SQL Editor, run each complete file from this repositor
 7. `supabase/07_platform_delivery_assignments.sql`
 8. `supabase/08_delivery_partner_read_access.sql` — assigned delivery-partner read access.
 9. `supabase/09_cod_collection_and_settlement.sql`
-10. `supabase/10_shop_subscriptions.sql` — subscription plans and shop entitlement records.\n11. `supabase/11_table_grants_and_rls_recursion_fix.sql` — authenticated table grants and recursion-free delivery access.\n12. `supabase/12_local_logistics.sql` — separate pickup and transporter-handover workflow.\n13. `supabase/13_secure_order_delivery_proof.sql` — mandatory OTP or private photo/signature proof for MYDIGI-controlled customer-order delivery.
+10. `supabase/10_shop_subscriptions.sql` — subscription plans and shop entitlement records.
+11. `supabase/11_table_grants_and_rls_recursion_fix.sql` — authenticated table grants and recursion-free delivery access.
+12. `supabase/12_local_logistics.sql` — separate pickup and transporter-handover workflow.
+13. `supabase/13_secure_order_delivery_proof.sql` — mandatory OTP or private photo/signature proof for MYDIGI-controlled customer-order delivery.
 14. `supabase/14_mydigi_delivery_proof_guard.sql` — database trigger blocks MYDIGI-managed delivery from becoming delivered without a proof record.
-15. `supabase/15_bind_pod_to_mydigi_order_state.sql` — restricts partner transitions and proof completion to the active MYDIGI-controlled dispatched order.\n16. `supabase/16_restrict_delivery_proof_upload.sql` — restricts private proof uploads to an active partner's picked-up, dispatched MYDIGI delivery.\n17. `supabase/17_active_partner_cod_visibility.sql` — removes COD history visibility from inactive delivery partners.
+15. `supabase/15_bind_pod_to_mydigi_order_state.sql` — restricts partner transitions and proof completion to the active MYDIGI-controlled dispatched order.
+16. `supabase/16_restrict_delivery_proof_upload.sql` — restricts private proof uploads to an active partner's picked-up, dispatched MYDIGI delivery.
+17. `supabase/17_active_partner_cod_visibility.sql` — removes COD history visibility from inactive delivery partners.
+18. `supabase/18_force_secure_checkout_rpc.sql` — revokes direct order/order-item inserts and requires customers to use the validated checkout RPC.
 
 Do not skip or reorder migrations. Re-running a migration may not be safe if it contains one-time policies/triggers; inspect any SQL error before retrying. The GitHub deployment does not execute Supabase SQL automatically.
 
@@ -115,3 +121,8 @@ Migration 016 tightens the Storage upload authorization helper. A partner can up
 ### Migration 017 — COD history access
 
 Migration 017 updates the COD collection read policy so delivery-partner visibility requires the partner to remain active and assigned to the order. Customers, shop managers and Super Admin retain their existing visibility. Run after migration 016 and confirm `cod_visibility_policy_ready=true`.
+
+
+### Migration 018 — secure checkout enforcement
+
+Migration 018 removes direct `INSERT` privileges on `orders` and `order_items` for browser roles and drops the permissive customer insert policies. Authenticated customers continue to place orders through `place_customer_order(...)`, which validates the shop, product, price and available stock inside the database. Run after migration 017 and confirm both direct-insert privilege checks are false, both insert-policy removal checks are true, and `secure_checkout_rpc_executable=true`.
