@@ -9,6 +9,11 @@ This update supersedes stale pending notes below where live checks are explicitl
 - GitHub Pages: latest main commit `f76f33ae7dddba86e1871f91f18db49ff047bc82` has a completed successful Pages deployment.
 - Supabase migration 026: all six migration-provided checks returned true (private bucket, upload guard, partner RPC, upload/read policies).
 - Supabase migration 027: all six migration-provided checks returned true (contacts, campaigns, recipients, category index, browser read/insert blocked).
+- Supabase migration 036: added column-limited `anon` SELECT for the public showroom only. Exact homepage/shop/product queries were executed under `SET LOCAL ROLE anon`; they succeeded. Shop phone/email and product stock quantity remain unreadable to anon.
+- Database security inventory: every public base table checked has RLS enabled; direct browser INSERT/UPDATE/DELETE on orders and order_items is blocked; profile-role and shop-platform/registration guard triggers are present with Super Admin-only protection.
+- Storage inventory: delivery proof and Local Logistics proof buckets are private; upload/read policies are present and bound to assigned orders/jobs. Shop media remains public by design.
+- Static route-link check: 11 principal HTML pages checked; no broken local file targets found. This does not replace browser interaction testing.
+- Public data cleanup still required before launch: two records labelled as test shops are currently active and published, so they appear in anonymous showroom results. They were not unpublished or deleted during this audit.
 - Migrations 028–035: live database checks confirmed the expected tables/columns/functions for inbound leads/messages, shop delivery fees and planning, marketplace categories, custom category, contact details, KYC register, KYC trigger and Super Admin read grant. These are foundation checks, not full workflow tests.
 - WhatsApp Campaigns is protected from unrelated edits. Its Edge Function is deployed ACTIVE at version 34. Recent code includes 100-recipient batch handling, rolling 250-unique-recipient/24-hour capacity guard, inbox/button context, fixed auto-reply, keyword auto-replies and manual replies. No message was sent in this audit.
 - Phase 1 scope remains MYDIGI's own business and own CRM. Phase 2 multi-shop architecture remains planned, not being built now.
@@ -155,6 +160,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 | 033 | Shop contact details | WhatsApp, alternate phone, email and PIN code columns present (live DB check, 29 Dec 2026) |
 | 034 | Permanent shop-owner KYC register | KYC table and shop-capture trigger present (live DB check, 29 Dec 2026) |
 | 035 | Super Admin KYC read access | Authenticated SELECT grant and Super Admin-only RLS policy present (live DB check, 29 Dec 2026) |
+| 036 | Public showroom read access | Applied; exact anonymous shop/showroom/product queries passed with column-limited grants; private contact/stock fields remain blocked (live DB check, 29 Dec 2026) |
 
 ## WhatsApp bulk messaging — current build
 
