@@ -29,6 +29,31 @@
 13. Choose delivery as a service and track the order.
 14. Receive the order, view order history and reorder.
 
+
+
+## Current status against the 14 BASIC activities — 30 December 2026
+
+**Status rule:** Green = real role workflow verified; Yellow = implementation/source or backend evidence exists but full real-user workflow is not verified; Red = required workflow is absent.
+
+| # | Basic activity | Status | Evidence / exact remaining gap |
+|---:|---|:---:|---|
+| 1 | Shop online showroom setup and management | Yellow | Shop setup, approval and owner/manager preview are implemented; separate-account preview test remains pending. |
+| 2 | Products/services, prices and stock | Yellow | Shop product CRUD and stock-reservation guard have backend smoke evidence; full owner browser workflow remains pending. |
+| 3 | Receive, confirm and manage customer orders | Yellow | Checkout and shop order-control RPCs have transaction smoke evidence; real customer-to-shop browser flow remains pending. |
+| 4 | Checkout, payments and collections | Yellow | COD and shop-UPI paths exist; payment confirmation/settlement browser tests remain pending. |
+| 5 | Own delivery staff or MYDIGI delivery service | Yellow | Both delivery-control paths and assignment/status RPCs exist; real two-account tests remain pending. |
+| 6 | Seller/manufacturer profile | Red | No seller/manufacturer profile table, registration screen or seller role workflow found. |
+| 7 | Seller/manufacturer product, price and availability management | Red | No seller-owned catalogue or seller product-management workflow found. |
+| 8 | Seller/manufacturer receives/processes buyer/shop purchase orders | Red | No purchase-order tables, screens or processing RPCs found. |
+| 9 | Seller/manufacturer dispatch, delivery and payment status | Red | No seller dispatch or seller-side fulfilment/payment workflow found. |
+| 10 | Discover shops, sellers and products | Yellow | Public shop/product discovery exists; seller/manufacturer discovery is absent. |
+| 11 | Browse, compare and select products/services | Yellow | Product search/browse and add-to-cart exist; side-by-side comparison is not present. |
+| 12 | Purchase and complete checkout | Yellow | Secure checkout RPC and stock reservation are implemented and transaction-smoke-tested; live browser purchase remains pending. |
+| 13 | Choose delivery service and track order | Yellow | Delivery choice, customer order tracking and proof/OTP paths exist; real customer/partner E2E test remains pending. |
+| 14 | Receive order, view history and reorder | Yellow | Order history and delivery proof are present; a one-click/rebuild-cart reorder flow is not present yet. |
+
+**Important:** These are the 14 BASIC requirements. The 36 detailed activities remain the implementation breakdown beneath them; none of the 14 is Green until its intended user's complete workflow is tested. Seller/manufacturer activities 6–9 are a genuine missing product area, not a security-audit task.
+
 ---
 
 # MYDIGI Dukan — Testing-Ready Release Checklist
