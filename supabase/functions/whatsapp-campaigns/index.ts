@@ -49,7 +49,8 @@ async function verifyAdmin(req: Request) {
   const jwt = auth.replace(/^Bearer\s+/i, "");
   if (!jwt) throw new Error("Sign-in required");
   const url = env("SUPABASE_URL");
-  const service = env("SUPABASE_SERVICE_ROLE_KEY");
+  const secretKeys = JSON.parse(env("SUPABASE_SECRET_KEYS") || "{}");
+  const service = secretKeys.default || env("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !service) throw new Error("Supabase function secrets are missing");
   const admin = createClient(url, service, { auth: { persistSession: false } });
   const { data: { user }, error } = await admin.auth.getUser(jwt);
@@ -100,20 +101,60 @@ async function webhook(req: Request) {
   if (signatureDiff !== 0) return new Response("Unauthorized", { status: 401, headers: cors });
 
   const payload = JSON.parse(raw);
-  const admin = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
+  const secretKeys = JSON.parse(env("SUPABASE_SECRET_KEYS") || "{}");
+  const service = secretKeys.default || env("SUPABASE_SERVICE_ROLE_KEY");
+  const admin = createClient(env("SUPABASE_URL"), service, { auth: { persistSession: false } });
   for (const entry of payload.entry || []) for (const change of entry.changes || []) {
     const value = change.value || {};
     for (const msg of value.messages || []) {
+      const phone = e164(msg.from || "");
       const textBody = msg.text?.body || "";
-      if (isOptOut(textBody)) {
-        const phone = e164(msg.from || "");
-        if (phone) await admin.from("whatsapp_contacts").update({
+      if (isOptOut(textBody) && phone) {
+        await admin.from("whatsapp_contacts").update({
           consent_status: "opted_out",
           opted_out_at: new Date().toISOString(),
           consent_source: "inbound_whatsapp_stop",
           consent_evidence: textBody.slice(0,500),
           updated_at: new Date().toISOString()
         }).eq("phone_e164", phone);
+      }
+      if (!phone || !msg.id) continue;
+      const profile = (value.contacts || []).find((p: any) => e164(p.wa_id || "") === phone);
+      const customerName = String(profile?.profile?.name || "").trim().slice(0,160) || null;
+      const messageType = String(msg.type || "unknown").slice(0,40);
+      const messageText = messageType === "text" ? textBody.slice(0,4000) : "[" + messageType + " message]";
+      const stamp = Number(msg.timestamp);
+      const messageAt = Number.isFinite(stamp) && stamp > 0 ? new Date(stamp * 1000).toISOString() : new Date().toISOString();
+      const { data: knownContact } = await admin.from("whatsapp_contacts").select("id,business_name").eq("phone_e164", phone).maybeSingle();
+      const { data: lead, error: leadError } = await admin.from("whatsapp_leads").upsert({
+        phone_e164: phone,
+        contact_id: knownContact?.id || null,
+        customer_name: customerName || knownContact?.business_name || null,
+        last_message_preview: messageText.slice(0,240),
+        last_message_at: messageAt,
+        last_inbound_at: messageAt,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "phone_e164" }).select("id,unread_count").single();
+      if (leadError || !lead) {
+        console.error("WHATSAPP_LEAD_UPSERT_ERROR:", leadError?.message || "Lead not returned");
+        continue;
+      }
+      const { error: messageError } = await admin.from("whatsapp_messages").insert({
+        lead_id: lead.id,
+        meta_message_id: msg.id,
+        direction: "inbound",
+        message_type: messageType,
+        message_text: messageText,
+        delivery_status: "received",
+        message_timestamp: messageAt
+      });
+      if (!messageError) {
+        await admin.from("whatsapp_leads").update({
+          unread_count: Number(lead.unread_count || 0) + 1,
+          updated_at: new Date().toISOString()
+        }).eq("id", lead.id);
+      } else if (messageError.code !== "23505") {
+        console.error("WHATSAPP_MESSAGE_SAVE_ERROR:", messageError.message);
       }
     }
     for (const status of value.statuses || []) {
