@@ -352,3 +352,18 @@ Never mark an item complete solely because code was committed. Require the relev
 - [x] Both dispatch RPCs are executable by authenticated role only (not anon); both are SECURITY DEFINER with fixed `search_path=public` and explicit Super Admin checks in the function body.
 - [ ] Real browser assignment/registration tests remain pending. There are currently no ready orders, and no partner registration was created or changed during this audit.
 - [ ] Test non-admin RPC denial, reassignment behavior, inactive partner exclusion and delivery-partner acceptance/pickup/proof flow with separate live accounts.
+
+
+### Local Logistics and subscription workflow audit — 29 December 2026
+
+- [x] Local Logistics UI review: authenticated users can submit pickup/handover requests; shop association is optional; shop-specific requests are limited to the owner or an owner/manager membership; Super Admin sees the dispatch view rather than the booking form.
+- [x] Live Local Logistics RLS review: RLS is enabled. Job SELECT is limited to requester, Super Admin, manager of the associated shop, or the active assigned delivery partner. Delivery partner rows are readable by the partner themself or Super Admin; management writes are Super Admin-only.
+- [x] Live RPC review: create-job requires an authenticated requester, validates required sender/pickup/destination/parcel fields, destination type and quantity, and verifies enabled/published shop or manager access when shop_id is supplied.
+- [x] Live RPC review: assignment requires Super Admin and an active partner; cancellation requires requester/shop manager/Super Admin and is blocked after pickup; partner transitions require the currently assigned active partner and enforce assigned → partner_accepted → picked_up → handed_over with required pickup/handover evidence.
+- [x] Four Local Logistics RPCs are executable by authenticated role but not anon; authorization is enforced inside the SECURITY DEFINER functions, each with fixed `search_path=public`.
+- [ ] No live logistics jobs currently exist; no job was created, assigned, cancelled or advanced during this audit. Separate-account browser workflow, proof upload and signed-link expiry tests remain pending.
+- [x] Subscription data model and RLS reviewed: active plans are readable; plan management is Super Admin-only; subscription rows are readable by Super Admin or the relevant shop manager and managed only by Super Admin.
+- [x] Subscription administration RPC `admin_set_shop_subscription` exists; it checks Super Admin, validates monthly/yearly cycle and allowed status, requires an active plan and existing shop, then upserts one subscription per shop. Anonymous execution is blocked.
+- [x] Current live subscription readiness: three active plan records exist (Starter, Growth, Business), each currently priced at ₹0 monthly and yearly; there are currently zero shop subscription records.
+- [ ] The CRM Subscriptions tab is a read-only listing; no UI action currently invokes `admin_set_shop_subscription`. No plan pricing or subscription was changed.
+- [ ] Payment collection/gateway integration, paid activation, renewal, automated expiry/grace transitions, reminders and shop feature enforcement have not been demonstrated; do not describe subscriptions as production billing.
