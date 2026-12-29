@@ -6,7 +6,7 @@ Last updated: 29 December 2026
 
 This update supersedes stale pending notes below where live checks are explicitly recorded. It does not mark end-to-end workflows complete merely because database objects exist.
 
-- GitHub Pages: latest checklist/security audit commit `1de3ad06cfc5b98f2230f41b5260d433217dcbda` deployed successfully (workflow run #263). Shop dashboard proof display, customer order proof view and delivery-partner proof form are present in the deployed source.
+- GitHub Pages: COD settlement review commit `622939f500276212ceab65e6faa7e504fe12322c` deployed successfully (workflow run #267). Shop dashboard proof display, customer order proof view and delivery-partner proof form are present in the deployed source.
 - Supabase migration 026: all six migration-provided checks returned true (private bucket, upload guard, partner RPC, upload/read policies).
 - Supabase migration 027: all six migration-provided checks returned true (contacts, campaigns, recipients, category index, browser read/insert blocked).
 - Supabase migration 036: added column-limited `anon` SELECT for the public showroom only. Exact homepage/shop/product queries were executed under `SET LOCAL ROLE anon`; they succeeded. Shop phone/email and product stock quantity remain unreadable to anon.
@@ -47,6 +47,13 @@ This update supersedes stale pending notes below where live checks are explicitl
 - [x] Source review: the Shop Owner Portal loads COD collections scoped to the selected shop and shows settlement status; only `pending_shop` rows expose the “Confirm cash received by shop” action.
 - [x] Source/live RPC review: `confirm_cod_settlement_to_shop` checks shop-management authorization and only settles a pending collection. The shop action calls this RPC after explicit confirmation.
 - [ ] Real browser settlement test remains pending. The live database currently has zero orders, so there is no real COD collection to settle. The earlier transaction-only smoke test passed and was rolled back; it is not a live browser test.
+
+### Customer showroom, order history and Super Admin access source audit — 29 December 2026
+
+- [x] Shop-owner showroom preview source check: requires an authenticated session; verifies the requested shop belongs to the signed-in user; loads only that shop's products; labels draft/unpublished products for owner reference; hides cart, checkout and shop-navigation controls in preview mode.
+- [x] Customer order-history source check: requires an authenticated user; selects orders only where `customer_id` matches that user; retrieves items and delivery-proof metadata for those returned order IDs; exposes cancellation and OTP request through server RPCs.
+- [x] Super Admin CRM source check: requires an active login and a matching `profiles.platform_role = 'super_admin'` record before showing CRM controls.
+- [ ] These are source-level checks only. Real browser tests with separate customer, owner and Super Admin accounts, including cross-tenant denial, remain pending.
 
 ### Backend smoke-test matrix — 29 December 2026
 
@@ -217,6 +224,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 | 035 | Super Admin KYC read access | Authenticated SELECT grant and Super Admin-only RLS policy present (live DB check, 29 Dec 2026) |
 | 036 | Public showroom read access | Applied; exact anonymous shop/showroom/product queries passed with column-limited grants; private contact/stock fields remain blocked (live DB check, 29 Dec 2026) |
 | 037 | Restrict direct RPC execution of trigger-only SECURITY DEFINER functions | Applied and live-verified; anon/authenticated EXECUTE blocked while all three triggers remain attached (29 Dec 2026) |
+| 038 | Restrict delivery-proof reads to active assigned partners | Applied and live-verified; policy requires matching assignment and active partner (29 Dec 2026) |
 
 ## WhatsApp bulk messaging — current build
 
@@ -247,7 +255,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 
 ## Deployment and test gates
 
-- [x] Latest main commit `f76f33a` Pages workflow completed successfully (29 December 2026).
+- [x] Latest main commit `622939f500276212ceab65e6faa7e504fe12322c` Pages workflow #267 completed successfully (29 December 2026).
 - [ ] Confirm live routes load after deployment, including customer orders and delivery partner.
 - [ ] Reconcile the full numbered migration history against the database. Migrations 026 and 027 have live verification checks returning true; do not infer end-to-end completion from object presence.
 - [ ] Complete a permission/security review.
