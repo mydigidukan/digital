@@ -59,7 +59,21 @@ begin
     on conflict (shop_id) do nothing;
   else
     update public.shop_kyc_records
-       set shop_status = new.status,
+       set owner_id = new.owner_id,
+           shop_name = new.name,
+           shop_slug = new.slug,
+           business_category = new.business_category,
+           custom_category = new.custom_category,
+           description = new.description,
+           whatsapp_phone = new.whatsapp_phone,
+           contact_phone = new.phone,
+           alternate_phone = new.alternate_phone,
+           business_email = new.email,
+           shop_address = new.address,
+           pincode = new.pincode,
+           logo_url = new.logo_url,
+           banner_url = new.banner_url,
+           shop_status = new.status,
            reviewed_at = case
              when new.status in ('active','suspended','expired') then coalesce(reviewed_at, now())
              else reviewed_at
@@ -72,7 +86,7 @@ $$;
 
 drop trigger if exists shops_capture_kyc on public.shops;
 create trigger shops_capture_kyc
-  after insert or update of status on public.shops
+  after insert or update on public.shops
   for each row execute function public.capture_shop_kyc_record();
 
 -- Backfill shops registered before this KYC register was installed.
