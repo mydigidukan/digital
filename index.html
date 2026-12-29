@@ -20,12 +20,12 @@ header{position:sticky;top:0;z-index:20;background:#f8faf6ed;backdrop-filter:blu
 footer{background:#0c241d;color:#c8d8ce;padding:30px 0;font-size:11px}.foot{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}.foot strong{font-size:16px;color:white}
 .notice{display:none;margin:12px 0;padding:12px;border-radius:11px;background:#fff4db;color:#775315;font-size:12px}.notice.show{display:block}
 @media(max-width:900px){.categories{grid-template-columns:repeat(4,1fr)}.hero-grid,.log-grid{grid-template-columns:1fr}.market-preview{max-width:560px;transform:none}.shops{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:620px){.nav{height:66px}.navlinks{gap:12px}.navlinks>a:not(.btn),.navlinks>.dropdown{display:none}.hero{padding:45px 0}.hero h1{letter-spacing:-2px}.section{padding:43px 0}.section-head{align-items:stretch;flex-direction:column}.categories{grid-template-columns:repeat(2,1fr);gap:9px}.category{min-height:100px;padding:13px}.shops{grid-template-columns:1fr 1fr;gap:9px}.shop-cover{height:90px}.shop-body{padding:10px}.shop-body h4{font-size:12px}.shop-body p{font-size:10px}.log-services{grid-template-columns:1fr 1fr}.roles{grid-template-columns:1fr}.hero p{font-size:14px}}
+@media(max-width:620px){.nav{height:66px;position:relative}.navlinks{display:none;gap:10px}.navlinks.mobile-open{display:flex;position:absolute;top:66px;left:0;right:0;background:#fff;padding:14px 18px;flex-direction:column;align-items:stretch;border-bottom:1px solid var(--line);box-shadow:0 16px 25px #102c2518}.navlinks.mobile-open>a,.navlinks.mobile-open>.dropdown{display:block}.navlinks.mobile-open .dropmenu{position:static;box-shadow:none;margin-top:4px}.hero{padding:45px 0}.hero h1{letter-spacing:-2px}.section{padding:43px 0}.section-head{align-items:stretch;flex-direction:column}.categories{grid-template-columns:repeat(2,1fr);gap:9px}.category{min-height:100px;padding:13px}.shops{grid-template-columns:1fr 1fr;gap:9px}.shop-cover{height:90px}.shop-body{padding:10px}.shop-body h4{font-size:12px}.shop-body p{font-size:10px}.log-services{grid-template-columns:1fr 1fr}.roles{grid-template-columns:1fr}.hero p{font-size:14px}}
 </style></head>
 <body>
 <header><div class="wrap nav">
 <a class="brand" href="./"><span class="mark">M</span><span>MYDIGI<small>MARKETPLACE + LOGISTICS</small></span></a>
-<nav class="navlinks" aria-label="Main navigation">
+<nav class="navlinks" id="navlinks" aria-label="Main navigation">
 <a href="#marketplace">Shop by category</a><a href="#logistics">MYDIGI Logistics</a>
 <div class="dropdown" id="sellerDropdown"><button class="dropbtn" type="button" aria-expanded="false">Shop / Supplier ▾</button><div class="dropmenu"><a href="app/workspace/">Seller login</a><a href="app/shop/create/">Register your shop</a><a href="app/shop/">Shop owner dashboard</a></div></div>
 <a class="btn" href="#marketplace">Start shopping</a>
@@ -103,6 +103,6 @@ document.querySelectorAll('[data-category]').forEach(b=>b.addEventListener('clic
 $('shopSearch').addEventListener('input',e=>{searchTerm=e.target.value;renderShops()});
 $('sellerDropdown').querySelector('.dropbtn').addEventListener('click',()=>{$('sellerDropdown').classList.toggle('open');$('sellerDropdown').querySelector('.dropbtn').setAttribute('aria-expanded',$('sellerDropdown').classList.contains('open')?'true':'false')});
 document.addEventListener('click',e=>{if(!$('sellerDropdown').contains(e.target))$('sellerDropdown').classList.remove('open')});
-$('mobileMenu').addEventListener('click',()=>{$('sellerDropdown').classList.toggle('open')});
+$('mobileMenu').addEventListener('click',()=>{$('navlinks').classList.toggle('mobile-open');$('sellerDropdown').classList.add('open')});
 loadShops();
 </script></body></html>
