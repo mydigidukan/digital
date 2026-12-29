@@ -6,7 +6,7 @@ Last updated: 29 December 2026
 
 This update supersedes stale pending notes below where live checks are explicitly recorded. It does not mark end-to-end workflows complete merely because database objects exist.
 
-- GitHub Pages: latest main commit `f76f33ae7dddba86e1871f91f18db49ff047bc82` has a completed successful Pages deployment.
+- GitHub Pages: latest checklist/security audit commit `1de3ad06cfc5b98f2230f41b5260d433217dcbda` deployed successfully (workflow run #263). Shop dashboard proof display, customer order proof view and delivery-partner proof form are present in the deployed source.
 - Supabase migration 026: all six migration-provided checks returned true (private bucket, upload guard, partner RPC, upload/read policies).
 - Supabase migration 027: all six migration-provided checks returned true (contacts, campaigns, recipients, category index, browser read/insert blocked).
 - Supabase migration 036: added column-limited `anon` SELECT for the public showroom only. Exact homepage/shop/product queries were executed under `SET LOCAL ROLE anon`; they succeeded. Shop phone/email and product stock quantity remain unreadable to anon.
@@ -92,7 +92,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 - [x] Migration 013 blocks direct partner "delivered" status updates.
 - [x] Delivery partner UI committed with OTP entry, camera/photo upload and drawn-signature option.
 - [x] Customer order page committed with OTP request and proof visibility.
-- [ ] Verify latest GitHub Pages deployment includes the shop-dashboard proof update and database guard migration docs.
+- [x] Verified latest GitHub Pages deployment #263 includes shop-dashboard proof display, customer proof view, delivery-partner proof form and migrations 013–017 proof guards.
 - [x] User ran migration 013 in Supabase SQL Editor.
 - [x] All five migration 013 verification results returned true.
 - [x] Added shop-owner proof visibility to the shop dashboard (committed; live deployment still to verify).
@@ -108,7 +108,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 - [x] Migration 023 applied: direct browser DELETE on shops and global categories is disabled; all four checks returned false.
 - [x] Migration 022 applied: secure initial shop registration; both verification values correct.
 - [x] Migration 023 applied: revoke unused direct browser deletion privileges on shops and global categories; all four checks returned false.
-- [ ] Review storage policy behavior and signed proof access with customer, shop manager, assigned partner and Super Admin test accounts.
+- [x] Static storage configuration review: both proof buckets are private, 5 MB limit, JPEG/PNG/WebP only; upload policies require assigned partner/job authorization and read policies scope files to order/job participants. Shop dashboard and customer order page create short-lived signed URLs. [ ] Real upload/read and signed-link expiry tests with four separate role accounts remain pending.
 - [ ] Add provider-based SMS/WhatsApp OTP delivery before production. Current OTP is displayed to the signed-in customer in-app.
 - [ ] Review OTP expiry, retry/lockout, replacement OTP and failure handling during controlled testing.
 
