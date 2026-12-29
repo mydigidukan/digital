@@ -42,6 +42,12 @@ This update supersedes stale pending notes below where live checks are explicitl
 - [x] Reviewed adjacent COD and Local Logistics read policies; both already require active partner status. Customer, shop-manager and Super Admin proof visibility remains unchanged.
 - [ ] Full two-account inactive-partner browser denial test remains pending; policy definition and live deployment were verified, not a full role simulation.
 
+### COD settlement UI and authorization review — 29 December 2026
+
+- [x] Source review: the Shop Owner Portal loads COD collections scoped to the selected shop and shows settlement status; only `pending_shop` rows expose the “Confirm cash received by shop” action.
+- [x] Source/live RPC review: `confirm_cod_settlement_to_shop` checks shop-management authorization and only settles a pending collection. The shop action calls this RPC after explicit confirmation.
+- [ ] Real browser settlement test remains pending. The live database currently has zero orders, so there is no real COD collection to settle. The earlier transaction-only smoke test passed and was rolled back; it is not a live browser test.
+
 ### Backend smoke-test matrix — 29 December 2026
 
 All PASS tests below ran inside SQL transactions and were rolled back; no temporary products, orders, shops, delivery people or logistics jobs were left in the database.
