@@ -50,9 +50,9 @@
 | 11 | Browse, compare and select products/services | Yellow | Customer showroom now supports product search, browse, selection and side-by-side comparison of 2–3 products from the same shop (price, unit, description and availability). Deployed source; real buyer browser test remains pending. |
 | 12 | Purchase and complete checkout | Yellow | Secure checkout RPC and stock reservation are implemented and transaction-smoke-tested; live browser purchase remains pending. |
 | 13 | Choose delivery service and track order | Yellow | Delivery choice, customer order tracking and proof/OTP paths exist; real customer/partner E2E test remains pending. |
-| 14 | Receive order, view history and reorder | Yellow | Order history and delivery proof are present; a one-click/rebuild-cart reorder flow is not present yet. |
+| 14 | Receive order, view history and reorder | Yellow | Customer order history now has a Buy Again action. It reloads currently published/available products from the previous order into the existing showroom cart for that shop. Deployed in commit `93c6d8916624f490dd99635f1af014fca9c44576` (workflow #318 succeeded); real buyer browser test remains pending. |
 
-**Important:** These are the 14 BASIC requirements. The 36 detailed activities remain the implementation breakdown beneath them; none of the 14 is Green until its intended user's complete workflow is tested. Seller/manufacturer activities 6–9 are a genuine missing product area, not a security-audit task.
+**Important:** These are the 14 BASIC requirements. The 36 detailed activities remain the implementation breakdown beneath them; none of the 14 is Green until its intended user's complete workflow is tested. Seller/manufacturer activities 6–9 are a genuine product area and must be validated through buyer/seller workflows, not treated as a security-audit task.
 
 ---
 
