@@ -106,6 +106,16 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 
 ### Multi-business onboarding — migration 036 (branch work)
 
+### Seller / manufacturer wholesale enquiries — migrations 036–037 (branch work)
+
+- [x] Added customer bulk-enquiry form to seller/manufacturer showrooms, with optional product-specific enquiry.
+- [x] Added seller/manufacturer dashboard inbox with enquiry details, quote price, response message and status controls.
+- [x] Enquiry submission and owner response use validated database RPCs; enquiry records are tenant-scoped by shop.
+- [ ] Apply migrations 036 and 037 in sequence in Supabase and verify every returned check.
+- [ ] Test signed-in customer enquiry submission, seller quote/decline, manufacturer quote/accept, and cross-tenant read/write denial.
+- [ ] Confirm showroom and dashboard behavior on the deployed site after database migration and Pages deployment.
+
+
 - [x] Added business identity to the existing tenant record: shop, seller or manufacturer.
 - [x] Updated business registration to submit the selected identity.
 - [x] Updated existing Super Admin approval records to display business identity.
@@ -149,7 +159,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 | 026 | Private Local Logistics proof storage and job-bound evidence validation | Committed; SQL application pending |
 | 027 | WhatsApp consent, campaign and recipient history schema | Committed; SQL application pending |
 | 036 | Shop / seller / manufacturer business identity | Committed on isolated work branch; Supabase application pending |
-| 037 | Seller / manufacturer wholesale enquiry security and RPCs | Committed on isolated work branch; Supabase application and UI integration pending |
+| 037 | Seller / manufacturer wholesale enquiry security and RPCs | Committed on isolated work branch; Supabase application pending |
 
 ## WhatsApp bulk messaging — current build
 
