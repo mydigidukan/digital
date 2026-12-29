@@ -28,6 +28,8 @@ where id = (select id from auth.users where email = 'YOUR_ADMIN_LOGIN_EMAIL');
 
 Do not put a service-role key in website code.
 
+**Public showroom read access:** After migrations 001–035, run [supabase/36_public_showroom_column_grants.sql](supabase/36_public_showroom_column_grants.sql). It grants the anonymous website role access only to the shop/product columns used by the public homepage and showroom. Existing RLS policies still restrict rows to active/published shops and published/available products; owner phone/email and product stock quantities remain private. Verify this before testing the showroom without signing in.
+
 **Prerequisite warning:** `TEST_START_SETUP.sql` expects `supabase/schema.sql` and `supabase/02_auth_and_shop_setup.sql`, plus the existing order/security schema and RPC migrations, to have been applied already. If those base migrations are missing, stop and apply the repository migrations in their numbered order first; do not run a random subset.
 
 ## 2. Test shop onboarding and product uploads
