@@ -1,3 +1,36 @@
+# MYDIGI Dukan — Basic Business Activities (14)
+
+> **These 14 activities are the BASIC, top-level business activities of MYDIGI Dukan.**
+> They describe what the three real user categories do. They are the product-requirement structure and must remain at the top of this data sheet.
+>
+> **The 36 activities below are the DETAILED BIFURCATION / implementation breakdown of these basic activities.**
+> The 36 are not a replacement for the 14 basic activities and must be mapped back to them. A technical checklist item is not considered complete merely because a database object or source-code component exists; the corresponding real business activity must work for its intended user.
+
+## A. Shop owner — 5 basic activities
+
+1. Set up and manage the shop's online showroom.
+2. Add and manage products/services, prices and stock.
+3. Receive, confirm and manage customer orders.
+4. Manage checkout, payments and collections.
+5. Manage delivery: own delivery staff or MYDIGI delivery as a service.
+
+## B. Seller / Manufacturer — 4 basic activities
+
+6. Register and manage the seller/manufacturer profile.
+7. List and manage products, prices and availability.
+8. Receive and process purchase orders from buyers/shops.
+9. Manage dispatch, delivery and order/payment status.
+
+## C. Real end user / Buyer — 5 basic activities
+
+10. Discover shops, sellers and products.
+11. Browse, compare and select products/services.
+12. Purchase and complete checkout.
+13. Choose delivery as a service and track the order.
+14. Receive the order, view order history and reorder.
+
+---
+
 # MYDIGI Dukan — Testing-Ready Release Checklist
 
 Last updated: 29 December 2026
