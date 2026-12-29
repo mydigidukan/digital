@@ -30,6 +30,32 @@ This update supersedes stale pending notes below where live checks are explicitl
 - Phase 1 scope remains MYDIGI's own business and own CRM. Phase 2 multi-shop architecture remains planned, not being built now.
 - Still required: end-to-end role tests, authorization/isolation tests, and remaining integration checks.
 
+### Backend smoke-test matrix — 29 December 2026
+
+All PASS tests below ran inside SQL transactions and were rolled back; no temporary products, orders, shops, delivery people or logistics jobs were left in the database.
+
+| Workflow | Result | Boundary |
+|---|---|---|
+| Guest homepage and showroom reads | PASS | Exact anonymous queries work; public columns only |
+| Shop registration, owner membership and KYC snapshot | PASS | Transaction smoke test |
+| Super Admin shop approval and KYC review snapshot | PASS | Transaction smoke test |
+| Product create, update and delete | PASS | Shop-owner role, transaction smoke test |
+| Customer checkout and stock reservation | PASS | Transaction smoke test |
+| Shop acceptance and stock deduction | PASS | Transaction smoke test |
+| Shop rejection, customer cancellation and reservation expiry | PASS | Reservations released; stock unchanged |
+| Shop pickup order progression | PASS | Accepted → preparing → ready → delivered |
+| Shop-managed delivery progression | PASS | Accepted → preparing → ready → dispatched → delivered |
+| Shop delivery-person scheduling | PASS | Create person → assign → pickup → delivered |
+| MYDIGI-managed delivery OTP | PASS | Partner assignment → pickup → customer OTP → proof row → delivered |
+| Multi-destination checkout and fixed delivery fee | PASS | Transporter destination; fee and total calculated correctly |
+| Shop COD collection | PASS | Payment marked paid; settlement marked settled to shop |
+| Local Logistics handover | PASS | Create → assign → partner accept → pickup note → receipt handover |
+| Shop owner role guards | PASS | Cannot self-promote or change approval status; cannot self-register published |
+| Cross-customer / cross-shop isolation | NOT TESTED | Need at least two separate customer/shop-owner test identities and records |
+| Real private-file upload and signed-link expiry | NOT TESTED | Policy inventory passed; actual Storage upload/read test remains |
+| Full browser UI journey | PENDING | Live database currently has 0 published products, 0 orders and 0 Local Logistics jobs |
+| External notifications and payment integrations | PENDING | Provider credentials, approvals and controlled live tests required |
+
 This is the master release checklist. "Committed" means code exists in GitHub; it does not mean GitHub Pages deployed it or Supabase applied its SQL.
 
 ## Release gate
