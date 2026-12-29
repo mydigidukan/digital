@@ -198,6 +198,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 | 034 | Permanent shop-owner KYC register | KYC table and shop-capture trigger present (live DB check, 29 Dec 2026) |
 | 035 | Super Admin KYC read access | Authenticated SELECT grant and Super Admin-only RLS policy present (live DB check, 29 Dec 2026) |
 | 036 | Public showroom read access | Applied; exact anonymous shop/showroom/product queries passed with column-limited grants; private contact/stock fields remain blocked (live DB check, 29 Dec 2026) |
+| 037 | Restrict direct RPC execution of trigger-only SECURITY DEFINER functions | Applied and live-verified; anon/authenticated EXECUTE blocked while all three triggers remain attached (29 Dec 2026) |
 
 ## WhatsApp bulk messaging — current build
 
