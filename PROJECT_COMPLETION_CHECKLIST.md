@@ -1,6 +1,6 @@
 # MYDIGI Dukan — Testing-Ready Release Checklist
 
-Last updated: 28 December 2026
+Last updated: 29 December 2026
 
 This is the master release checklist. "Committed" means code exists in GitHub; it does not mean GitHub Pages deployed it or Supabase applied its SQL.
 
@@ -45,7 +45,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 - [x] COD visibility audit found inactive delivery partners could still read historical COD records; migration 017 applied and `cod_visibility_policy_ready=true`.
 - [x] Checkout security audit: migration 018 applied; both direct INSERT grants are false, both permissive insert policies are removed, and the secure checkout RPC remains executable.
 - [x] Order mutation security audit: migration 019 applied; direct UPDATE grants on orders/order_items are false and all five order/COD RPC checks are true.
-- [x] Shop-role audit confirmed the profile trigger prevents self-promotion to Super Admin. Migration 020 shop-field guard applied; both verification values correct.
+- [x] Migration 020 protects shop identity and approval fields only; it does not protect the profiles.platform_role column. The separate profile-role gap was identified and addressed in migration 038 (application and verification pending).
 - [x] Migration 021 applied: direct browser order deletion is disabled for anon and authenticated roles.
 - [x] Migration 022 applied: non-admin shop registration is restricted to own unpublished draft shops.
 - [x] Migration 023 applied: direct browser DELETE on shops and global categories is disabled; all four checks returned false.
@@ -67,7 +67,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 
 ### MYDIGI Super Admin CRM
 - [ ] Audit shop approval/suspension and tenant visibility; migrations 020 and 022 must be applied and verified first.
-- [ ] Audit user and role administration; ensure no user can self-promote to Super Admin.
+- [x] Code audit found the profile self-update policy was not sufficient to protect the platform_role column; migration 038 revokes direct role-column updates and adds a Super Admin-only role-management RPC.\n- [ ] Apply migration 038 and verify direct platform_role updates are denied.\n- [ ] Test role escalation denial with a normal user and authorised role changes with the Super Admin account.
 - [ ] Audit order visibility and delivery dispatch/partner assignment.
 - [ ] Audit Local Logistics requests and partner assignment.
 - [ ] Audit COD ledger and subscription visibility.
@@ -104,6 +104,51 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 - [ ] Subscription pricing, payment collection, grace period and automatic expiry/suspension logic.
 - [ ] GST invoices, returns/refunds and industry-specific workflows (later release unless explicitly included in the first launch scope).
 
+### Multi-business onboarding — migration 036 (branch work)
+
+### Seller / manufacturer wholesale enquiries — migrations 036–037 (branch work)
+
+### Super Admin business controls — branch work
+
+- [x] Existing Super Admin approval and all-business records display shop / seller / manufacturer identity.
+- [x] Added business-type filtering to approvals, all-business management and delete-list views.
+- [x] Renamed the management list to All Businesses; business type and owner ID remain visible.
+- [x] Added a restore-and-publish action for suspended businesses, with confirmation before suspend/restore.
+- [x] Kept business deletion separate and explicitly irreversible; suspension remains the safer way to remove public access.
+- [x] WhatsApp Campaign CRM UI and sender workflow were not intentionally changed in this admin update.
+- [ ] Apply migration 036 and verify Super Admin queries against the live schema.
+- [ ] Test approve, pending/unpublish, suspend, restore, delete protection and role restrictions using Super Admin and non-admin accounts.\n- [x] Added migration 038 to restrict profile updates to ordinary profile fields and route platform-role changes through an admin-checked RPC.\n- [ ] Apply migration 038; confirm broad profile UPDATE is false, full_name/phone updates are allowed, platform_role UPDATE is false, and role RPC is available.
+- [ ] Regression-test the full WhatsApp Campaign workflow after deployment; this branch update is not a live test.
+
+### Common business discovery — public homepage (branch work)
+
+- [x] Homepage business directory now loads the existing published-business records with `business_type`.
+- [x] Added All Businesses, Shops / Retail, Sellers / Suppliers and Manufacturers filters alongside existing business-category filters.
+- [x] Business cards display their type and open that business's own showroom.
+- [ ] Apply migration 036 before using the new business-type filter on the live database.
+- [ ] Test all three business types, category/search combinations, and showroom routing after deployment.
+- [ ] Confirm pan-India listings and search behavior with businesses registered in multiple states; no location restriction is added to the directory query.
+
+
+- [x] Added customer bulk-enquiry form to seller/manufacturer showrooms, with optional product-specific enquiry.
+- [x] Added seller/manufacturer dashboard inbox with enquiry details, quote price, response message and status controls.
+- [x] Enquiry submission and owner response use validated database RPCs; enquiry records are tenant-scoped by shop.
+- [ ] Apply migrations 036 and 037 in sequence in Supabase and verify every returned check.
+- [ ] Test signed-in customer enquiry submission, seller quote/decline, manufacturer quote/accept, and cross-tenant read/write denial.
+- [ ] Confirm showroom and dashboard behavior on the deployed site after database migration and Pages deployment.
+
+
+- [x] Added business identity to the existing tenant record: shop, seller or manufacturer.
+- [x] Updated business registration to submit the selected identity.
+- [x] Updated existing Super Admin approval records to display business identity.
+- [x] Updated the main website role description to include shops, sellers and manufacturers.
+- [ ] Apply migration 036 in Supabase and verify its result row.
+- [ ] Test all three business types through registration, approval, login, catalogue and public showroom.
+- [x] Committed migration 037: tenant-scoped wholesale enquiry table, customer submission RPC and business-owner response RPC.
+- [ ] Build the customer enquiry form and seller/manufacturer inbox UI; test quote, acceptance, decline and tenant isolation.
+- [ ] Build and test seller/manufacturer-specific fulfilment workflows before treating those roles as complete.
+- [ ] Deploy only after database migration and regression checks pass. WhatsApp Campaigns CRM remains protected and unchanged.
+
 ## Database migration record
 
 | Migration | Scope | Current record |
@@ -135,6 +180,8 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 | 025 | Reservation expiry, customer cancellation and Local Logistics cancellation | User confirmed all six database verification checks true |
 | 026 | Private Local Logistics proof storage and job-bound evidence validation | Committed; SQL application pending |
 | 027 | WhatsApp consent, campaign and recipient history schema | Committed; SQL application pending |
+| 036 | Shop / seller / manufacturer business identity | Committed on isolated work branch; Supabase application pending |
+| 037 | Seller / manufacturer wholesale enquiry security and RPCs | Committed on isolated work branch; Supabase application pending |\n| 038 | Protect platform roles from self-promotion | Committed on isolated work branch; Supabase application pending |
 
 ## WhatsApp bulk messaging — current build
 

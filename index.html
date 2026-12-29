@@ -38,7 +38,7 @@ body{font-size:17px;line-height:1.6}.navlinks,.dropbtn{font-size:15px}.btn{font-
 <a class="brand" href="./"><span class="mark">M</span><span>MYDIGI<small>MARKETPLACE + LOGISTICS</small></span></a>
 <nav class="navlinks" id="navlinks" aria-label="Main navigation">
 <a href="#marketplace">Shop by category</a><a href="#logistics">MYDIGI Logistics</a>
-<div class="dropdown" id="sellerDropdown"><button class="dropbtn" type="button" aria-expanded="false">Shop / Supplier ▾</button><div class="dropmenu"><a href="app/workspace/">Seller login</a><a href="app/shop/create/">Register your shop</a><a href="app/shop/">Shop owner dashboard</a></div></div>
+<div class="dropdown" id="sellerDropdown"><button class="dropbtn" type="button" aria-expanded="false">Shop / Supplier ▾</button><div class="dropmenu"><a href="app/workspace/">Seller login</a><a href="app/shop/create/">Register your business</a><a href="app/shop/">Shop owner dashboard</a></div></div>
 <a class="btn" href="#marketplace">Start shopping</a>
 </nav><button class="btn light" id="mobileMenu" type="button">Menu ☰</button>
 </div></header>
@@ -66,7 +66,7 @@ body{font-size:17px;line-height:1.6}.navlinks,.dropbtn{font-size:15px}.btn{font-
 <button class="category" data-category="Online Shopping Products"><span class="emoji">🛍️</span><b>Online Shopping Products</b><small>Products sold online</small></button>
 <button class="category" data-category="Others"><span class="emoji">➕</span><b>Others</b><small>More business categories</small></button>
 </div>
-<div class="shop-toolbar"><div><h3 id="shopHeading">All participating shops</h3><span id="shopCount">Loading shops…</span></div><span>Tap a shop to view its catalogue →</span></div>
+<div class="shop-toolbar" style="margin:18px 0 8px"><div><h3>Choose business type</h3><span>Discover retail shops, independent sellers and manufacturers across the MYDIGI network.</span></div></div><div class="chips" id="businessTypes" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px"><button class="chip active" type="button" data-business-type="all">All businesses</button><button class="chip" type="button" data-business-type="shop">Shops / Retail</button><button class="chip" type="button" data-business-type="seller">Sellers / Suppliers</button><button class="chip" type="button" data-business-type="manufacturer">Manufacturers</button></div><div class="shop-toolbar"><div><h3 id="shopHeading">All participating shops</h3><span id="shopCount">Loading shops…</span></div><span>Tap a shop to view its catalogue →</span></div>
 <div id="notice" class="notice"></div><div class="shops" id="shops"><div class="empty">Loading MYDIGI shops…</div></div>
 </div></section>
 <section class="section logistics" id="logistics"><div class="wrap log-grid">
@@ -81,7 +81,7 @@ body{font-size:17px;line-height:1.6}.navlinks,.dropbtn{font-size:15px}.btn{font-
 </div></div></section>
 <section class="section"><div class="wrap"><div class="section-head"><div><div class="eyebrow">One platform · Different access</div><h2>Welcome to MYDIGI</h2><p class="lead">Everyone starts from one public website. Each role gets its own secure working area.</p><div class="section-punch">दुकान हो या डिलीवरी — सब कुछ एक ही जगह। · ଦୋକାନ ହେଉ କି ଡେଲିଭରି — ସବୁ ଗୋଟିଏ ଜାଗାରେ।</div></div></div><div class="roles">
 <article class="role"><div class="ico">🛍️</div><h3>Buyers</h3><p>Browse categories, choose a shop, see products and place orders.</p><a class="btn" href="#marketplace">Start shopping</a></article>
-<article class="role"><div class="ico">🏪</div><h3>Shops & suppliers</h3><p>Register, sign in and manage your own catalogue, stock and orders.</p><a class="btn light" href="app/workspace/">Seller access</a></article>
+<article class="role"><div class="ico">🏪</div><h3>Shops, sellers & manufacturers</h3><p>Register as a shop, seller or manufacturer. Manage your own catalogue and business.</p><a class="btn light" href="app/workspace/">Seller access</a></article>
 <article class="role"><div class="ico">🚴</div><h3>Delivery partners</h3><p>Sign in to see assigned deliveries and update delivery progress.</p><a class="btn light" href="app/delivery/">Partner login</a></article>
 </div></div></section>
 </main>
@@ -122,21 +122,22 @@ body{font-size:17px;line-height:1.6}.navlinks,.dropbtn{font-size:15px}.btn{font-
 <footer><div class="wrap foot"><div><strong>MYDIGI</strong><div>Marketplace · Logistics · Local business network</div></div><div>Shop owners: use the Shop / Supplier menu. <a href="app/admin/">Restricted MYDIGI Admin ↗</a></div><div>Support: +91 78945 31187</div></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app/config.js"></script><script>
 const cfg=window.MYDIGI_SUPABASE||{};const sb=cfg.url&&cfg.anonKey&&!cfg.url.includes('YOUR_')?supabase.createClient(cfg.url,cfg.anonKey):null;
-const $=id=>document.getElementById(id);let shops=[],activeCategory='all',searchTerm='';
+const $=id=>document.getElementById(id);let shops=[],activeCategory='all',activeBusinessType='all',searchTerm='';
 const categoryMeta=[{key:'Grocery',emoji:'🥬'},{key:'Bakery',emoji:'🥐'},{key:'Clothing',emoji:'👕'},{key:'Daily Needs',emoji:'🧻'},{key:'Books',emoji:'📚'},{key:'Cosmetics',emoji:'🧴'},{key:'Hardware',emoji:'🧰'},{key:'Digital Products',emoji:'💻'},{key:'Online Shopping Products',emoji:'🛍️'},{key:'Others',emoji:'➕'}];
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function categoryIcon(category){return categoryMeta.find(x=>x.key.toLowerCase()===String(category||'').toLowerCase())?.emoji||'🏪'}
 function renderShops(){
  const term=searchTerm.toLowerCase();
- const filtered=shops.filter(s=>(activeCategory==='all'||String(s.business_category||'').toLowerCase()===activeCategory.toLowerCase())&&(!term||(s.name+' '+(s.description||'')+' '+(s.address||'')+' '+(s.business_category||'')+' '+(s.custom_category||'')).toLowerCase().includes(term)));
- $('shopHeading').textContent=activeCategory==='all'?'All participating shops':activeCategory+' shops';
+ const filtered=shops.filter(s=>(activeBusinessType==='all'||(s.business_type||'shop')===activeBusinessType)&&(activeCategory==='all'||String(s.business_category||'').toLowerCase()===activeCategory.toLowerCase())&&(!term||(s.name+' '+(s.description||'')+' '+(s.address||'')+' '+(s.business_category||'')+' '+(s.custom_category||'')).toLowerCase().includes(term)));
+ $('shopHeading').textContent=(activeBusinessType==='all'?'All businesses':activeBusinessType==='shop'?'Shops / Retail':activeBusinessType==='seller'?'Sellers / Suppliers':'Manufacturers')+(activeCategory==='all'?'':' · '+activeCategory);
  $('shopCount').textContent=filtered.length+' shops';
  $('shops').innerHTML='';
  if(!filtered.length){$('shops').innerHTML='<div class="empty">No active shops in this category yet. More suppliers will appear here as they join MYDIGI.</div>';return}
  filtered.forEach(s=>{
   const card=document.createElement('article');card.className='shop';card.tabIndex=0;card.setAttribute('role','link');
   const cover=s.banner_url?'<img loading="lazy" src="'+esc(s.banner_url)+'" alt="'+esc(s.name)+'">':categoryIcon(s.business_category);
-  card.innerHTML='<div class="shop-cover">'+cover+'</div><div class="shop-body"><h4>'+esc(s.name)+'</h4><p>'+esc(s.description||'Explore this supplier’s catalogue on MYDIGI.')+'</p><div class="shop-meta"><span>'+esc(s.custom_category||s.address||s.business_category||'MYDIGI supplier')+'</span><span class="open-shop">View shop →</span></div></div>';
+  const typeLabel=(s.business_type||'shop')==='manufacturer'?'Manufacturer':(s.business_type||'shop')==='seller'?'Seller / Supplier':'Shop / Retail';
+  card.innerHTML='<div class="shop-cover">'+cover+'</div><div class="shop-body"><div style="display:inline-block;background:#edf6ed;color:#245b3d;border-radius:20px;padding:4px 9px;font-size:10px;font-weight:850;margin-bottom:8px">'+typeLabel+'</div><h4>'+esc(s.name)+'</h4><p>'+esc(s.description||'Explore this business catalogue on MYDIGI.')+'</p><div class="shop-meta"><span>'+esc(s.custom_category||s.address||s.business_category||'MYDIGI business')+'</span><span class="open-shop">View showroom →</span></div></div>';
   const open=()=>location.href='app/showroom/?shop_id='+encodeURIComponent(s.id);
   card.addEventListener('click',open);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
   $('shops').append(card);
@@ -144,11 +145,12 @@ function renderShops(){
 }
 async function loadShops(){
  if(!sb){$('notice').textContent='Marketplace connection is not configured. Please contact MYDIGI.';$('notice').classList.add('show');$('shopCount').textContent='Unable to load shops';return}
- const {data,error}=await sb.from('shops').select('id,name,slug,business_category,custom_category,description,address,logo_url,banner_url').eq('status','active').eq('is_published',true).order('name');
+ const {data,error}=await sb.from('shops').select('id,name,slug,business_type,business_category,custom_category,description,address,logo_url,banner_url').eq('status','active').eq('is_published',true).order('name');
  if(error){$('notice').textContent='Could not load shops: '+error.message;$('notice').classList.add('show');$('shopCount').textContent='Shop list unavailable';return}
  shops=data||[];renderShops();
 }
 document.querySelectorAll('[data-category]').forEach(b=>b.addEventListener('click',()=>{activeCategory=b.dataset.category;document.querySelectorAll('[data-category]').forEach(x=>x.classList.toggle('active',x===b));renderShops()}));
+document.querySelectorAll('[data-business-type]').forEach(b=>b.addEventListener('click',()=>{activeBusinessType=b.dataset.businessType;document.querySelectorAll('[data-business-type]').forEach(x=>x.classList.toggle('active',x===b));renderShops()}));
 $('shopSearch').addEventListener('input',e=>{searchTerm=e.target.value;renderShops()});
 $('sellerDropdown').querySelector('.dropbtn').addEventListener('click',()=>{$('sellerDropdown').classList.toggle('open');$('sellerDropdown').querySelector('.dropbtn').setAttribute('aria-expanded',$('sellerDropdown').classList.contains('open')?'true':'false')});
 document.addEventListener('click',e=>{if(!$('sellerDropdown').contains(e.target))$('sellerDropdown').classList.remove('open')});
