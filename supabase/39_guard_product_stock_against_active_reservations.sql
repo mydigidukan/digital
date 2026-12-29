@@ -19,8 +19,8 @@ begin
       and r.expires_at > now();
 
     if new.stock_quantity < reserved_qty then
-      raise exception 'Stock cannot be reduced below active reserved quantity (%).',
-        reserved_qty
+      raise exception 'Stock cannot be reduced below active reserved quantity (%). Active reservations: %.',
+        reserved_qty, reserved_qty
         using errcode = '23514';
     end if;
   end if;
