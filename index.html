@@ -128,7 +128,7 @@ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function categoryIcon(category){return categoryMeta.find(x=>x.key.toLowerCase()===String(category||'').toLowerCase())?.emoji||'🏪'}
 function renderShops(){
  const term=searchTerm.toLowerCase();
- const filtered=shops.filter(s=>(activeCategory==='all'||String(s.business_category||'').toLowerCase()===activeCategory.toLowerCase())&&(!term||(s.name+' '+(s.description||'')+' '+(s.address||'')+' '+(s.business_category||'')).toLowerCase().includes(term)));
+ const filtered=shops.filter(s=>(activeCategory==='all'||String(s.business_category||'').toLowerCase()===activeCategory.toLowerCase())&&(!term||(s.name+' '+(s.description||'')+' '+(s.address||'')+' '+(s.business_category||'')+' '+(s.custom_category||'')).toLowerCase().includes(term)));
  $('shopHeading').textContent=activeCategory==='all'?'All participating shops':activeCategory+' shops';
  $('shopCount').textContent=filtered.length+' shops';
  $('shops').innerHTML='';
@@ -136,7 +136,7 @@ function renderShops(){
  filtered.forEach(s=>{
   const card=document.createElement('article');card.className='shop';card.tabIndex=0;card.setAttribute('role','link');
   const cover=s.banner_url?'<img loading="lazy" src="'+esc(s.banner_url)+'" alt="'+esc(s.name)+'">':categoryIcon(s.business_category);
-  card.innerHTML='<div class="shop-cover">'+cover+'</div><div class="shop-body"><h4>'+esc(s.name)+'</h4><p>'+esc(s.description||'Explore this supplier’s catalogue on MYDIGI.')+'</p><div class="shop-meta"><span>'+esc(s.address||s.business_category||'MYDIGI supplier')+'</span><span class="open-shop">View shop →</span></div></div>';
+  card.innerHTML='<div class="shop-cover">'+cover+'</div><div class="shop-body"><h4>'+esc(s.name)+'</h4><p>'+esc(s.description||'Explore this supplier’s catalogue on MYDIGI.')+'</p><div class="shop-meta"><span>'+esc(s.custom_category||s.address||s.business_category||'MYDIGI supplier')+'</span><span class="open-shop">View shop →</span></div></div>';
   const open=()=>location.href='app/showroom/?shop_id='+encodeURIComponent(s.id);
   card.addEventListener('click',open);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
   $('shops').append(card);
