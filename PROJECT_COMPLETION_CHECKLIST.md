@@ -300,3 +300,18 @@ Never mark an item complete solely because code was committed. Require the relev
 - [x] Updated Local Logistics UI to upload evidence and open it using short-lived signed URLs.
 - [x] Migration 026 applied; all six verification fields returned true in live Supabase check (29 December 2026).
 - [ ] Test assigned partner upload, unauthorized upload denial, requester/shop/admin read access, and signed-link expiry.
+
+
+### Shop Owner, delivery-partner and Local Logistics workflow audit — 29 December 2026
+
+- [x] Shop Owner Portal source reviewed: shop list is derived from the signed-in user's ownership and owner/manager membership; Super Admin is redirected to the separate CRM.
+- [x] Shop product create/update/delete and publish/hide actions are scoped to the selected shop in the UI; live RLS and RPC authorization remain the enforcement boundary.
+- [x] Shop order actions use server RPCs for accept/reject/status transitions. Live function definitions check shop-management authorization and enforce valid order-state/fulfilment transitions; acceptance checks active stock reservations before deducting stock.
+- [x] Shop-managed delivery scheduling is restricted by the RPC to orders for a shop the caller can manage, delivery-control='shop', eligible order states, and an active delivery person belonging to that same shop.
+- [x] Shop delivery-person creation checks shop-management authorization. Shop delivery people and assignments have authenticated read policies scoped to shop managers or Super Admin.
+- [x] COD collection/settlement source and RPC review: delivery-partner collection is tied to an active assigned partner and delivered order; MYDIGI-controlled delivery cannot be settled as a shop-collected event; shop settlement RPC requires shop-management authorization and pending settlement state.
+- [x] Delivery Partner page requires login and an active delivery-partner account before showing assignments. Live RPC definitions check the assigned active partner, MYDIGI delivery-control mode and order state; OTP completion verifies customer-bound, unexpired OTP and limits attempts.
+- [x] Local Logistics page and live RPC review: job creation requires authentication and validates an enabled shop when a shop is supplied; assignment is Super Admin-only and requires an active partner; partner transitions are bound to the assigned job; cancellation is limited to requester/shop manager/Super Admin and pre-pickup states.
+- [x] Live Local Logistics RLS read policy limits job rows to requester, Super Admin, manager of the associated shop, or the active assigned delivery partner. COD, order assignment and shop delivery read policies were also checked.
+- [ ] Browser tests with separate customer, shop-owner, Super Admin and delivery-partner accounts remain pending. No live order, COD record or Local Logistics job currently exists, so real workflow execution and cross-tenant denial cannot be demonstrated from current data.
+- [ ] Private proof upload/read and signed-link expiry tests remain pending. This review is source + live policy/RPC-definition evidence, not an end-to-end sign-off.
