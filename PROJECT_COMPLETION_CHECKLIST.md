@@ -98,7 +98,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 - [ ] Audit order visibility and delivery dispatch/partner assignment.
 - [ ] Audit Local Logistics requests and partner assignment.
 - [ ] Audit COD ledger and subscription visibility.
-- [x] Committed Super Admin WhatsApp Campaign screen and server-side Meta Edge Function source; live deployment, SQL and credentials remain pending.
+- [x] Super Admin WhatsApp Campaign screen and server-side Meta Edge Function source committed; Edge Function is ACTIVE at v34 and campaign/inbox/auto-reply database tables are present. Meta template approval, credential/webhook validation and live delivery testing remain separate gates. No WhatsApp CRM code was changed during this audit.
 
 ### Delivery partner and Local Logistics
 - [ ] Verify standard delivery assignment, accept/decline, pickup and mandatory proof.
@@ -114,7 +114,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 - [x] Migration 021 applied: `authenticated_can_delete_orders=false`, `anon_can_delete_orders=false`.
 - [x] Migration 022 applied: non-admin shop INSERT is restricted to own unpublished draft shops; both verification checks correct.
 - [x] Migration 018 applied: direct INSERT privileges are false, both permissive insert policies are removed, and secure checkout RPC remains executable.
-- [x] Identified broad direct UPDATE privileges on `orders` and `order_items`; migration 019 revokes them so protected order fields are changed only through validated RPCs (SQL application pending).
+- [x] Migration 019 applied: direct UPDATE privileges on `orders` and `order_items` are revoked; protected order changes use validated RPCs.
 - [ ] Confirm customer A cannot read or modify customer B's orders.
 - [ ] Confirm shop A cannot read or modify shop B's catalogue/orders.
 - [ ] Confirm an unassigned delivery partner cannot access or update another partner's jobs/orders.
@@ -126,7 +126,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 ### Commercial integrations and external dependencies
 - [ ] Cashfree marketplace/split-settlement architecture, provider approval, merchant onboarding and credentials.
 - [ ] SMS/WhatsApp OTP and transactional notification provider, templates, approval and credentials.
-- [ ] WhatsApp Business API setup and approved bulk messaging controls; campaign source is committed but deployment, SQL, secrets, webhook and testing remain pending.
+- [ ] WhatsApp live operations gate: confirm approved template, token/webhook configuration and one-recipient delivery test. Campaign code is deployed (Edge Function v34) and schema is present; no campaign message was sent in this audit.
 - [ ] Email provider and sender-domain setup.
 - [ ] Subscription pricing, payment collection, grace period and automatic expiry/suspension logic.
 - [ ] GST invoices, returns/refunds and industry-specific workflows (later release unless explicitly included in the first launch scope).
