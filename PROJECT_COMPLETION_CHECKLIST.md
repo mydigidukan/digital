@@ -315,3 +315,16 @@ Never mark an item complete solely because code was committed. Require the relev
 - [x] Live Local Logistics RLS read policy limits job rows to requester, Super Admin, manager of the associated shop, or the active assigned delivery partner. COD, order assignment and shop delivery read policies were also checked.
 - [ ] Browser tests with separate customer, shop-owner, Super Admin and delivery-partner accounts remain pending. No live order, COD record or Local Logistics job currently exists, so real workflow execution and cross-tenant denial cannot be demonstrated from current data.
 - [ ] Private proof upload/read and signed-link expiry tests remain pending. This review is source + live policy/RPC-definition evidence, not an end-to-end sign-off.
+
+
+### Authentication, workspace routing and shop-manager access audit — 29 December 2026
+
+- [x] Reviewed signup/login source: email/password auth is handled by Supabase Auth; signup does not expose a role selector or Super Admin self-promotion path. Profile role is read after login; session-based workspace routing performs the role check.
+- [x] Reviewed workspace routing: unauthenticated users return to login; Super Admin goes to CRM; shop accounts go to Shop Owner Portal; active delivery partners go to Delivery Partner Portal.
+- [x] Found and fixed a routing gap: workspace previously detected shop access only through `shops.owner_id`, so a legitimate shop manager with a `shop_members` row could be routed as a customer. Workspace now also checks the signed-in user's owner/manager membership before falling through to delivery/customer routing.
+- [x] Found and fixed the matching Local Logistics deep-link gap: shop dashboard passes `shop_id` to Local Logistics, but that page previously accepted only `owner_id`. It now permits an authenticated owner/manager membership for that exact shop; the database RPC and RLS remain the authorization boundary.
+- [x] Live `shop_members` SELECT policy was checked: a member can read their own membership row; admin and shop-manager visibility remains separately guarded.
+- [x] Current live data has two owner memberships and zero manager memberships. The new manager route is source-reviewed but cannot be exercised with an existing manager account in the current dataset.
+- [ ] Browser test manager login → workspace → Shop Owner Portal → shop-specific Local Logistics, using a separate manager identity, remains pending.
+- [ ] Signup email-confirmation/session-persistence, logout and role-aware redirects still require browser testing across separate account types.
+- [ ] GitHub Pages deployment #271 for the two routing fixes completed successfully (29 December 2026). Deployment #270 was superseded/cancelled by the subsequent commit; #271 contains both fixes.
