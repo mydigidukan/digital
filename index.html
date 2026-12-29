@@ -152,7 +152,7 @@ document.querySelectorAll('[data-category]').forEach(b=>b.addEventListener('clic
 document.querySelectorAll('[data-business-type]').forEach(b=>b.addEventListener('click',()=>{activeBusinessType=b.dataset.businessType;document.querySelectorAll('[data-business-type]').forEach(x=>{x.classList.toggle('light',x!==b);x.classList.toggle('btn',true)});renderShops()}));
 $('shopSearch').addEventListener('input',e=>{searchTerm=e.target.value;renderShops()});
 $('sellerDropdown').querySelector('.dropbtn').addEventListener('click',()=>{$('sellerDropdown').classList.toggle('open');$('sellerDropdown').querySelector('.dropbtn').setAttribute('aria-expanded',$('sellerDropdown').classList.contains('open')?'true':'false')});
-document.addEventListener('click',e=>{if(!$('sellerDropdown').contains(e.target))$('sellerDropdown').classList.remove('open')});
-$('mobileMenu').addEventListener('click',()=>{$('navlinks').classList.toggle('mobile-open');$('sellerDropdown').classList.add('open')});
+document.addEventListener('click',e=>{if(!$('sellerDropdown').contains(e.target)&&e.target!==$('mobileMenu')){$('sellerDropdown').classList.remove('open');$('sellerDropdown').querySelector('.dropbtn').setAttribute('aria-expanded','false')}});
+$('mobileMenu').addEventListener('click',()=>{const opened=$('navlinks').classList.toggle('mobile-open');if(opened){$('sellerDropdown').classList.add('open');$('sellerDropdown').querySelector('.dropbtn').setAttribute('aria-expanded','true')}else{$('sellerDropdown').classList.remove('open');$('sellerDropdown').querySelector('.dropbtn').setAttribute('aria-expanded','false')}});
 loadShops();
 </script></body></html>
