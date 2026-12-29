@@ -45,7 +45,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 - [x] COD visibility audit found inactive delivery partners could still read historical COD records; migration 017 applied and `cod_visibility_policy_ready=true`.
 - [x] Checkout security audit: migration 018 applied; both direct INSERT grants are false, both permissive insert policies are removed, and the secure checkout RPC remains executable.
 - [x] Order mutation security audit: migration 019 applied; direct UPDATE grants on orders/order_items are false and all five order/COD RPC checks are true.
-- [x] Shop-role audit confirmed the profile trigger prevents self-promotion to Super Admin. Migration 020 shop-field guard applied; both verification values correct.
+- [x] Migration 020 protects shop identity and approval fields only; it does not protect the profiles.platform_role column. The separate profile-role gap was identified and addressed in migration 038 (application and verification pending).
 - [x] Migration 021 applied: direct browser order deletion is disabled for anon and authenticated roles.
 - [x] Migration 022 applied: non-admin shop registration is restricted to own unpublished draft shops.
 - [x] Migration 023 applied: direct browser DELETE on shops and global categories is disabled; all four checks returned false.
