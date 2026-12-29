@@ -33,6 +33,15 @@ This update supersedes stale pending notes below where live checks are explicitl
 - Phase 1 scope remains MYDIGI's own business and own CRM. Phase 2 multi-shop architecture remains planned, not being built now.
 - Still required: end-to-end role tests, authorization/isolation tests, and remaining integration checks.
 
+
+
+### Migration 038 — inactive delivery-partner proof access
+- [x] Found a narrow RLS gap: the delivery-proof row policy allowed the recorded partner user to read the proof row even after their delivery-partner account was deactivated.
+- [x] Applied migration 038 live and committed `supabase/38_restrict_inactive_partner_proof_reads.sql` (commit `dbc7cc580ac8927a72e454228903ce09a790ffff`). Partner read now requires both the matching assigned order and an active delivery-partner account.
+- [x] Re-read live policy after application; confirmed the active-partner + assigned-order checks are present and RLS remains enabled.
+- [x] Reviewed adjacent COD and Local Logistics read policies; both already require active partner status. Customer, shop-manager and Super Admin proof visibility remains unchanged.
+- [ ] Full two-account inactive-partner browser denial test remains pending; policy definition and live deployment were verified, not a full role simulation.
+
 ### Backend smoke-test matrix — 29 December 2026
 
 All PASS tests below ran inside SQL transactions and were rolled back; no temporary products, orders, shops, delivery people or logistics jobs were left in the database.
