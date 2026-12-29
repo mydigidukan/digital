@@ -28,20 +28,45 @@ const graphBase = () => {
 };
 const metaHeaders = () => ({ Authorization: "Bearer " + env("META_WHATSAPP_ACCESS_TOKEN"), "Content-Type": "application/json" });
 
-async function metaTemplates() {
+async function metaTemplates(lookup: { name?: string; templateId?: string } = {}) {
   const token = env("META_WHATSAPP_ACCESS_TOKEN");
   const waba = env("META_WHATSAPP_BUSINESS_ACCOUNT_ID");
   if (!token || !waba) throw new Error("WhatsApp access token or WABA ID secret is missing");
-  const r = await fetch(graphBase() + "/" + encodeURIComponent(waba) + "/message_templates?fields=name,status,language,category,components&limit=100", { headers: metaHeaders() });
-  const data = await r.json();
-  if (!r.ok) throw new Error(data?.error?.message || "Meta template lookup failed");
-  return (data.data || []).filter((t: any) => {
-    if (t.status !== "APPROVED") return false;
-    const components = t.components || [];
-    const header = components.find((x: any) => x.type === "HEADER");
-    if (header && header.format && header.format !== "TEXT") return false;
-    return components.every((x: any) => x.type === "BODY" || !/\{\{[0-9]+\}\}/.test(JSON.stringify(x)));
-  });
+  const fields = "id,name,status,language,category,components,quality_score";
+  const headers = metaHeaders();
+  const templates = new Map<string, any>();
+  const addApproved = (items: any[]) => {
+    for (const t of items || []) {
+      // Approval status controls eligibility. Quality rating is displayed separately.
+      if (String(t.status || "").toUpperCase() !== "APPROVED") continue;
+      const key = String(t.name || "") + "|" + String(t.language || "");
+      if (key !== "|") templates.set(key, { ...t, quality_rating: t.quality_rating ?? t.quality_score ?? null });
+    }
+  };
+  let next: string | null = graphBase() + "/" + encodeURIComponent(waba) + "/message_templates?fields=" + encodeURIComponent(fields) + "&limit=100";
+  while (next) {
+    const pageUrl = new URL(next);
+    if (pageUrl.protocol !== "https:" || pageUrl.hostname !== "graph.facebook.com") throw new Error("Meta returned an unexpected pagination URL");
+    const r = await fetch(pageUrl.toString(), { headers });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data?.error?.message || "Meta template lookup failed");
+    addApproved(data.data || []);
+    next = data.paging?.next || null;
+  }
+  if (lookup.templateId && ![...templates.values()].some(t => String(t.id || "") === lookup.templateId)) {
+    const r = await fetch(graphBase() + "/" + encodeURIComponent(lookup.templateId) + "?fields=" + encodeURIComponent(fields), { headers });
+    const data = await r.json();
+    if (r.ok) addApproved([data]);
+    else if (r.status !== 404) throw new Error(data?.error?.message || "Meta template ID lookup failed");
+  }
+  if (lookup.name && ![...templates.values()].some(t => String(t.name || "") === lookup.name)) {
+    const url = graphBase() + "/" + encodeURIComponent(waba) + "/message_templates?name=" + encodeURIComponent(lookup.name) + "&fields=" + encodeURIComponent(fields) + "&limit=100";
+    const r = await fetch(url, { headers });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data?.error?.message || "Meta template name lookup failed");
+    addApproved(data.data || []);
+  }
+  return [...templates.values()];
 }
 
 async function verifyAdmin(req: Request) {
@@ -190,7 +215,7 @@ Deno.serve(async (req) => {
       if (ca) throw ca;
       return json({ contacts: contacts || [], campaigns: campaigns || [] });
     }
-    if (action === "templates") return json({ templates: await metaTemplates() });
+    if (action === "templates") return json({ templates: await metaTemplates({ name: String(body.name || "").trim() || undefined, templateId: String(body.template_id || "").trim() || undefined }), synced_at: new Date().toISOString() });
 
     if (action === "import_contacts") {
       const input = Array.isArray(body.contacts) ? body.contacts : [];
