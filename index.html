@@ -148,7 +148,8 @@ async function loadShops(){
  if(error){$('notice').textContent='Could not load shops: '+error.message;$('notice').classList.add('show');$('shopCount').textContent='Shop list unavailable';return}
  shops=data||[];renderShops();
 }
-document.querySelectorAll('[data-category]').forEach(b=>b.addEventListener('click',()=>{activeCategory=b.dataset.category;document.querySelectorAll('[data-category]').forEach(x=>x.classList.toggle('active',x===b));renderShops()}));\ndocument.querySelectorAll('[data-business-type]').forEach(b=>b.addEventListener('click',()=>{activeBusinessType=b.dataset.businessType;document.querySelectorAll('[data-business-type]').forEach(x=>{x.classList.toggle('light',x!==b);x.classList.toggle('btn',true)});renderShops()}));
+document.querySelectorAll('[data-category]').forEach(b=>b.addEventListener('click',()=>{activeCategory=b.dataset.category;document.querySelectorAll('[data-category]').forEach(x=>x.classList.toggle('active',x===b));renderShops()}));
+document.querySelectorAll('[data-business-type]').forEach(b=>b.addEventListener('click',()=>{activeBusinessType=b.dataset.businessType;document.querySelectorAll('[data-business-type]').forEach(x=>{x.classList.toggle('light',x!==b);x.classList.toggle('btn',true)});renderShops()}));
 $('shopSearch').addEventListener('input',e=>{searchTerm=e.target.value;renderShops()});
 $('sellerDropdown').querySelector('.dropbtn').addEventListener('click',()=>{$('sellerDropdown').classList.toggle('open');$('sellerDropdown').querySelector('.dropbtn').setAttribute('aria-expanded',$('sellerDropdown').classList.contains('open')?'true':'false')});
 document.addEventListener('click',e=>{if(!$('sellerDropdown').contains(e.target))$('sellerDropdown').classList.remove('open')});
