@@ -108,6 +108,18 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 
 ### Seller / manufacturer wholesale enquiries — migrations 036–037 (branch work)
 
+### Super Admin business controls — branch work
+
+- [x] Existing Super Admin approval and all-business records display shop / seller / manufacturer identity.
+- [x] Added business-type filtering to approvals, all-business management and delete-list views.
+- [x] Renamed the management list to All Businesses; business type and owner ID remain visible.
+- [x] Added a restore-and-publish action for suspended businesses, with confirmation before suspend/restore.
+- [x] Kept business deletion separate and explicitly irreversible; suspension remains the safer way to remove public access.
+- [x] WhatsApp Campaign CRM UI and sender workflow were not intentionally changed in this admin update.
+- [ ] Apply migration 036 and verify Super Admin queries against the live schema.
+- [ ] Test approve, pending/unpublish, suspend, restore, delete protection and role restrictions using Super Admin and non-admin accounts.
+- [ ] Regression-test the full WhatsApp Campaign workflow after deployment; this branch update is not a live test.
+
 ### Common business discovery — public homepage (branch work)
 
 - [x] Homepage business directory now loads the existing published-business records with `business_type`.
