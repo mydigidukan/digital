@@ -328,3 +328,16 @@ Never mark an item complete solely because code was committed. Require the relev
 - [ ] Browser test manager login → workspace → Shop Owner Portal → shop-specific Local Logistics, using a separate manager identity, remains pending.
 - [ ] Signup email-confirmation/session-persistence, logout and role-aware redirects still require browser testing across separate account types.
 - [ ] GitHub Pages deployment #271 for the two routing fixes completed successfully (29 December 2026). Deployment #270 was superseded/cancelled by the subsequent commit; #271 contains both fixes.
+
+
+### Super Admin CRM access and administration audit — 29 December 2026
+
+- [x] Reviewed Super Admin CRM authentication: active Supabase user required; profile lookup must return `platform_role='super_admin'` before CRM controls are shown.
+- [x] Reviewed CRM data loading for businesses, profiles, orders, COD collections, subscriptions and permanent shop-owner KYC records. Load errors are surfaced instead of silently treating failed queries as empty data.
+- [x] Live RLS inspection: `shops`, `profiles`, `orders`, `cod_collections`, `shop_subscriptions` and `shop_kyc_records` all have RLS enabled.
+- [x] Live policy review: KYC SELECT is Super Admin-only; COD reads are limited to Super Admin, the customer/shop manager involved in the order, or the active assigned delivery partner; subscription reads are limited to Super Admin or the relevant shop manager; order reads are customer/shop/assigned-partner scoped; shop reads and updates are role/ownership scoped.
+- [x] Effective browser privileges checked: anonymous SELECT is false for all six CRM tables. Authenticated direct INSERT/UPDATE/DELETE on COD and subscription records is false; direct order INSERT/UPDATE/DELETE is false. Shops and profiles retain scoped operations guarded by RLS and database triggers.
+- [x] Found and corrected a misleading Users tab column heading: it said “Email ID” while rendering the profile UUID. The label now correctly reads “User ID”; no additional account data is exposed.
+- [ ] Real browser test that a non-admin cannot open CRM or read CRM records remains pending; source role gate and live RLS definitions were reviewed, not separate-account browser tested.
+- [ ] Verify shop approval/suspension, user/profile visibility, order visibility, COD ledger and subscription visibility in a live Super Admin browser session.
+- [ ] Subscription billing, plan enforcement, renewal, grace period and automatic expiry are not implemented/sign-off items in this read-only visibility audit.
