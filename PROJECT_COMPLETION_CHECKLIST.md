@@ -1,6 +1,18 @@
 # MYDIGI Dukan — Testing-Ready Release Checklist
 
-Last updated: 28 December 2026
+Last updated: 29 December 2026
+
+## Latest evidence reconciliation — 29 December 2026
+
+This update supersedes stale pending notes below where live checks are explicitly recorded. It does not mark end-to-end workflows complete merely because database objects exist.
+
+- GitHub Pages: latest main commit `f76f33ae7dddba86e1871f91f18db49ff047bc82` has a completed successful Pages deployment.
+- Supabase migration 026: all six migration-provided checks returned true (private bucket, upload guard, partner RPC, upload/read policies).
+- Supabase migration 027: all six migration-provided checks returned true (contacts, campaigns, recipients, category index, browser read/insert blocked).
+- Migrations 028–035: live database checks confirmed the expected tables/columns/functions for inbound leads/messages, shop delivery fees and planning, marketplace categories, custom category, contact details, KYC register, KYC trigger and Super Admin read grant. These are foundation checks, not full workflow tests.
+- WhatsApp Campaigns is protected from unrelated edits. Its Edge Function is deployed ACTIVE at version 34. Recent code includes 100-recipient batch handling, rolling 250-unique-recipient/24-hour capacity guard, inbox/button context, fixed auto-reply, keyword auto-replies and manual replies. No message was sent in this audit.
+- Phase 1 scope remains MYDIGI's own business and own CRM. Phase 2 multi-shop architecture remains planned, not being built now.
+- Still required: end-to-end role tests, authorization/isolation tests, and remaining integration checks.
 
 This is the master release checklist. "Committed" means code exists in GitHub; it does not mean GitHub Pages deployed it or Supabase applied its SQL.
 
@@ -138,22 +150,22 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 
 ## WhatsApp bulk messaging — current build
 
-- [x] Added Super Admin CRM WhatsApp Campaign tab with a separate prospect contact list, CSV import, category tagging, consent state, recipient selection and a hard 25-recipient limit.
+- [x] Added Super Admin CRM WhatsApp Campaign tab with a separate prospect contact list, CSV import, category tagging, consent state, recipient selection and a hard 100-recipient batch limit.
 - [x] Added approved-template lookup from Meta; template must still be APPROVED at campaign creation and send time.
 - [x] Added recipient-specific preview, campaign creation without auto-send, separate send confirmation and campaign history/detail view.
 - [x] Added server-side Meta Cloud API sender; access token is never placed in browser code.
 - [x] Added per-recipient send results, message IDs, delivery/read/failure webhook handling and STOP/refusal suppression.
 - [x] Added consent evidence requirement for opt-in; unknown consent is excluded and consent is rechecked before sending.
 - [x] Added migration 027 for shop category, consent preferences and campaign/recipient records; browser roles have no direct access.
-- [ ] Apply migration 026 and verify all six checks.
-- [ ] Apply migration 027 and verify all six checks.
-- [ ] Deploy `whatsapp-campaigns` Edge Function to the MYDIGI Supabase project.
+- [x] Migration 026 applied: all six migration-provided checks returned true on 29 December 2026.
+- [x] Migration 027 applied: all six migration-provided checks returned true on 29 December 2026.
+- [x] `whatsapp-campaigns` Edge Function deployed and ACTIVE at version 34 (live Supabase check, 29 December 2026).
 - [ ] Configure permanent System User token, Phone Number ID, WABA ID, Meta App Secret, webhook verify token and Graph API version as Supabase secrets.
 - [ ] Configure Meta webhook callback and subscribe to inbound messages/status events.
 - [ ] Import/tag the selected 41 business contacts (14 Kirana plus other categories) and record valid marketing consent evidence for eligible recipients.
 - [ ] Confirm Meta template status is APPROVED and appears in the Super Admin screen.
 - [ ] Test one message to a consented internal/test recipient; verify send and webhook status.
-- [ ] Launch the first controlled campaign to 25 eligible shops (14 Kirana plus 11 selected from other categories, subject to consent).
+- [ ] Launch the first controlled campaign to up to 100 eligible recipients, while respecting the rolling 250-unique-recipient/24-hour guard (14 Kirana plus 11 selected from other categories, subject to consent).
 
 ## External dependencies — not represented as completed
 
@@ -165,9 +177,9 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 
 ## Deployment and test gates
 
-- [ ] Verify latest GitHub Actions Pages workflow succeeds for the latest main commit.
+- [x] Latest main commit `f76f33a` Pages workflow completed successfully (29 December 2026).
 - [ ] Confirm live routes load after deployment, including customer orders and delivery partner.
-- [ ] Confirm Supabase migrations 001–027 are applied in sequence; 026 and 027 are currently pending manual SQL execution.
+- [ ] Reconcile the full numbered migration history against the database. Migrations 026 and 027 have live verification checks returning true; do not infer end-to-end completion from object presence.
 - [ ] Complete a permission/security review.
 - [ ] Freeze feature scope for the first test release.
 - [ ] Run the formal role-by-role test plan: customer → shop owner → Super Admin → delivery partner → customer proof visibility → Local Logistics.
@@ -188,7 +200,7 @@ Never mark an item complete solely because code was committed. Require the relev
 - [x] Run migration 024 in Supabase; user confirmed all three returned checks true.
 - [ ] Test direct-recipient OTP and transporter-receipt handover separately during the formal end-to-end test.
 - [x] Migration 025 applied; user confirmed all six verification fields true.
-- [ ] Run migration 026 in Supabase and confirm all six verification fields.
+- [x] Migration 026 applied; all six verification fields returned true in live Supabase check (29 December 2026).
 - [ ] Confirm the latest GitHub Pages deployment before testing the live checkout.
 
 
@@ -198,7 +210,7 @@ Never mark an item complete solely because code was committed. Require the relev
 - [x] Expired or incomplete stock reservations prevent acceptance and cancel the stale order.
 - [x] Customer order history and shop dashboard trigger a permission-scoped expiry sweep.
 - [x] Local Logistics requester/admin cancellation is limited to before pickup.
-- [ ] Run migration 025 and verify all six returned checks.
+- [x] Migration 025 applied; user previously confirmed all six verification fields true.
 - [ ] Test expiry, customer cancellation, shop acceptance race and Local Logistics cancellation during the formal test phase.
 
 
