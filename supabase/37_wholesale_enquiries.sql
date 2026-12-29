@@ -130,7 +130,7 @@ begin
   if target_shop is null or not public.can_manage_shop(target_shop) then
     raise exception 'You do not have access to this wholesale enquiry';
   end if;
-  if p_status not in ('reviewing','quoted','accepted','declined','closed') then
+  if p_status is null or p_status not in ('reviewing','quoted','accepted','declined','closed') then
     raise exception 'Invalid enquiry status';
   end if;
   if p_quoted_unit_price is not null and p_quoted_unit_price < 0 then
