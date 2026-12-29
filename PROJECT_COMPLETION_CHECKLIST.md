@@ -42,10 +42,10 @@
 | 3 | Receive, confirm and manage customer orders | Yellow | Checkout and shop order-control RPCs have transaction smoke evidence; real customer-to-shop browser flow remains pending. |
 | 4 | Checkout, payments and collections | Yellow | COD and shop-UPI paths exist; payment confirmation/settlement browser tests remain pending. |
 | 5 | Own delivery staff or MYDIGI delivery service | Yellow | Both delivery-control paths and assignment/status RPCs exist; real two-account tests remain pending. |
-| 6 | Seller/manufacturer profile | Red | No seller/manufacturer profile table, registration screen or seller role workflow found. |
-| 7 | Seller/manufacturer product, price and availability management | Red | No seller-owned catalogue or seller product-management workflow found. |
-| 8 | Seller/manufacturer receives/processes buyer/shop purchase orders | Red | No purchase-order tables, screens or processing RPCs found. |
-| 9 | Seller/manufacturer dispatch, delivery and payment status | Red | No seller dispatch or seller-side fulfilment/payment workflow found. |
+| 6 | Seller/manufacturer profile | Yellow | Existing `shops` table supports `business_type` = seller/manufacturer. Registration form now lets the business choose Shop / Retail, Seller / Wholesaler or Manufacturer and saves the selected type. Real registration and Super Admin approval test remains pending. |
+| 7 | Seller/manufacturer product, price and availability management | Yellow | Seller/manufacturer businesses use the existing tenant-isolated `products` catalogue and Shop Owner product/price/stock/availability controls. Separate role-based browser test remains pending. |
+| 8 | Seller/manufacturer receives/processes buyer/shop purchase orders | Red | No separate buyer/shop-to-seller purchase-order workflow or purchase-order tables/screens/RPCs found. This is the next core seller feature to build. |
+| 9 | Seller/manufacturer dispatch, delivery and order/payment status | Yellow | Existing seller/manufacturer business accounts can use the shared shop order status, dispatch, delivery and payment controls for direct customer orders. Supplier-side purchase-order dispatch/payment status is blocked by missing Activity 8. |
 | 10 | Discover shops, sellers and products | Yellow | Public shop/product discovery exists; seller/manufacturer discovery is absent. |
 | 11 | Browse, compare and select products/services | Yellow | Product search/browse and add-to-cart exist; side-by-side comparison is not present. |
 | 12 | Purchase and complete checkout | Yellow | Secure checkout RPC and stock reservation are implemented and transaction-smoke-tested; live browser purchase remains pending. |
