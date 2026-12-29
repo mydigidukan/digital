@@ -55,3 +55,6 @@ $$;
 
 revoke all on function public.shop_confirm_upi_payment(uuid) from public, anon;
 grant execute on function public.shop_confirm_upi_payment(uuid) to authenticated;
+
+-- Order changes are performed through permission-checked database RPCs, not direct client UPDATEs.
+revoke update on table public.orders from authenticated;
