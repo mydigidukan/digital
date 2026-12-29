@@ -1,6 +1,6 @@
 # MYDIGI Dukan — Testing-Ready Release Checklist
 
-Last updated: 28 December 2026
+Last updated: 29 December 2026
 
 This is the master release checklist. "Committed" means code exists in GitHub; it does not mean GitHub Pages deployed it or Supabase applied its SQL.
 
@@ -67,7 +67,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 
 ### MYDIGI Super Admin CRM
 - [ ] Audit shop approval/suspension and tenant visibility; migrations 020 and 022 must be applied and verified first.
-- [ ] Audit user and role administration; ensure no user can self-promote to Super Admin.
+- [x] Code audit found the profile self-update policy was not sufficient to protect the platform_role column; migration 038 revokes direct role-column updates and adds a Super Admin-only role-management RPC.\n- [ ] Apply migration 038 and verify direct platform_role updates are denied.\n- [ ] Test role escalation denial with a normal user and authorised role changes with the Super Admin account.
 - [ ] Audit order visibility and delivery dispatch/partner assignment.
 - [ ] Audit Local Logistics requests and partner assignment.
 - [ ] Audit COD ledger and subscription visibility.
@@ -117,7 +117,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 - [x] Kept business deletion separate and explicitly irreversible; suspension remains the safer way to remove public access.
 - [x] WhatsApp Campaign CRM UI and sender workflow were not intentionally changed in this admin update.
 - [ ] Apply migration 036 and verify Super Admin queries against the live schema.
-- [ ] Test approve, pending/unpublish, suspend, restore, delete protection and role restrictions using Super Admin and non-admin accounts.
+- [ ] Test approve, pending/unpublish, suspend, restore, delete protection and role restrictions using Super Admin and non-admin accounts.\n- [x] Added migration 038 to restrict profile updates to ordinary profile fields and route platform-role changes through an admin-checked RPC.\n- [ ] Apply migration 038; confirm broad profile UPDATE is false, full_name/phone updates are allowed, platform_role UPDATE is false, and role RPC is available.
 - [ ] Regression-test the full WhatsApp Campaign workflow after deployment; this branch update is not a live test.
 
 ### Common business discovery — public homepage (branch work)
@@ -181,7 +181,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 | 026 | Private Local Logistics proof storage and job-bound evidence validation | Committed; SQL application pending |
 | 027 | WhatsApp consent, campaign and recipient history schema | Committed; SQL application pending |
 | 036 | Shop / seller / manufacturer business identity | Committed on isolated work branch; Supabase application pending |
-| 037 | Seller / manufacturer wholesale enquiry security and RPCs | Committed on isolated work branch; Supabase application pending |
+| 037 | Seller / manufacturer wholesale enquiry security and RPCs | Committed on isolated work branch; Supabase application pending |\n| 038 | Protect platform roles from self-promotion | Committed on isolated work branch; Supabase application pending |
 
 ## WhatsApp bulk messaging — current build
 
