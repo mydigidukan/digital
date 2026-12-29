@@ -195,6 +195,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 ### Security and operational hardening
 - [x] Inventory all table grants, RLS policies, SECURITY DEFINER functions and Storage policies; documented intentional advisor warnings and protected trigger-only functions (29 Dec 2026). Role-by-role isolation and RPC abuse tests remain pending.
 - [x] Migration 019 applied: direct UPDATE privileges on orders/order_items are false; shop status, accept, reject, COD collection and settlement RPCs remain executable.
+- [x] Profile self-escalation privilege closed (30 Dec 2026): authenticated users can update only `profiles.full_name` and `profiles.phone`; they cannot update `platform_role`. Live privilege checks verified the role column is not updateable. Migration `043_restrict_profile_self_update.sql` recorded. Separate-account attempt to promote a normal user remains pending.
 - [x] Migration 020 applied: shop ownership, slug and approval/publication fields are protected; `shop_platform_fields_guard_ready=true`, authenticated execute=false.
 - [x] Migration 021 applied: `authenticated_can_delete_orders=false`, `anon_can_delete_orders=false`.
 - [x] Migration 022 applied: non-admin shop INSERT is restricted to own unpublished draft shops; both verification checks correct.
