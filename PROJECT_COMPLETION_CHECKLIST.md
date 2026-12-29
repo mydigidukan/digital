@@ -367,3 +367,15 @@ Never mark an item complete solely because code was committed. Require the relev
 - [x] Current live subscription readiness: three active plan records exist (Starter, Growth, Business), each currently priced at ₹0 monthly and yearly; there are currently zero shop subscription records.
 - [ ] The CRM Subscriptions tab is a read-only listing; no UI action currently invokes `admin_set_shop_subscription`. No plan pricing or subscription was changed.
 - [ ] Payment collection/gateway integration, paid activation, renewal, automated expiry/grace transitions, reminders and shop feature enforcement have not been demonstrated; do not describe subscriptions as production billing.
+
+
+### Customer checkout, order creation and customer order-history audit — 29 December 2026
+
+- [x] Source review: public showroom loads only active/published shops and available/published products; cart is single-shop; owner preview remains read-only and disables cart/checkout.
+- [x] Checkout requires a signed-in customer, name/phone, fulfilment choice and delivery destination where applicable. It supports shop pickup or delivery, COD or shop UPI selection.
+- [x] Live `place_customer_order` RPC review: authenticated customer required; validates fulfilment, delivery control, payment method, destination fields and cart; locks shop/product rows; rejects duplicate products, invalid quantities, unpublished/unavailable products and insufficient unreserved stock; recalculates prices and delivery fee from database values; creates order, item snapshots and stock reservations atomically.
+- [x] Customer order-history source review: reads only the signed-in customer's orders and related item/proof rows; cancellation is offered only while order is placed; OTP is offered only for dispatched MYDIGI delivery and the RPC checks customer ownership and partner pickup state.
+- [x] Live RPC privileges: place-order, customer-cancel, order-expiry and delivery-OTP functions are executable by authenticated role, not anon; ownership/state checks are inside the functions.
+- [ ] No published/available products or live orders currently exist; no real checkout, stock race, cancellation or delivery OTP browser test could be completed. Separate customer/shop browser tests remain pending.
+- [ ] Payment options currently accepted by the order RPC are `cod` and `shop_upi`; payment status is initialized as `pending`. No payment gateway/automated UPI verification was demonstrated.
+- [ ] Potential delivery-control configuration gap: showroom offers `MYDIGI (where enabled)` for every shop, but the live shop schema exposes no separate MYDIGI-delivery-enabled flag and the order RPC accepts `delivery_control='mydigi'` without checking a per-shop enablement field. Do not assume MYDIGI delivery is operationally enabled for every shop; clarify the intended activation rule before changing code or schema.
