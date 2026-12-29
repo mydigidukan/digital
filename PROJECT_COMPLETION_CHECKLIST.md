@@ -341,3 +341,14 @@ Never mark an item complete solely because code was committed. Require the relev
 - [ ] Real browser test that a non-admin cannot open CRM or read CRM records remains pending; source role gate and live RLS definitions were reviewed, not separate-account browser tested.
 - [ ] Verify shop approval/suspension, user/profile visibility, order visibility, COD ledger and subscription visibility in a live Super Admin browser session.
 - [ ] Subscription billing, plan enforcement, renewal, grace period and automatic expiry are not implemented/sign-off items in this read-only visibility audit.
+
+
+### Super Admin delivery dispatch audit — 29 December 2026
+
+- [x] Reviewed Delivery Dispatch page: login and Super Admin profile-role check precede display of partner registration and order-assignment controls.
+- [x] UI lists only orders with `delivery_control='mydigi'`, `fulfilment_type='delivery'` and `order_status='ready'`; only active partners appear in the assignment selector.
+- [x] Live RPC definition review: `admin_assign_delivery_partner` independently checks Super Admin, order existence, MYDIGI delivery control, delivery fulfilment, ready status and active partner; it locks the order row before creating/updating the assignment.
+- [x] Live RPC definition review: `admin_create_delivery_partner` independently checks Super Admin, non-empty name/phone and an existing profile; registering an existing partner reactivates that partner.
+- [x] Both dispatch RPCs are executable by authenticated role only (not anon); both are SECURITY DEFINER with fixed `search_path=public` and explicit Super Admin checks in the function body.
+- [ ] Real browser assignment/registration tests remain pending. There are currently no ready orders, and no partner registration was created or changed during this audit.
+- [ ] Test non-admin RPC denial, reassignment behavior, inactive partner exclusion and delivery-partner acceptance/pickup/proof flow with separate live accounts.
