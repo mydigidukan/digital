@@ -104,6 +104,17 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 - [ ] Subscription pricing, payment collection, grace period and automatic expiry/suspension logic.
 - [ ] GST invoices, returns/refunds and industry-specific workflows (later release unless explicitly included in the first launch scope).
 
+### Multi-business onboarding — migration 036 (branch work)
+
+- [x] Added business identity to the existing tenant record: shop, seller or manufacturer.
+- [x] Updated business registration to submit the selected identity.
+- [x] Updated existing Super Admin approval records to display business identity.
+- [x] Updated the main website role description to include shops, sellers and manufacturers.
+- [ ] Apply migration 036 in Supabase and verify its result row.
+- [ ] Test all three business types through registration, approval, login, catalogue and public showroom.
+- [ ] Build and test seller/manufacturer-specific wholesale enquiry and fulfilment workflows before treating those roles as complete.
+- [ ] Deploy only after database migration and regression checks pass. WhatsApp Campaigns CRM remains protected and unchanged.
+
 ## Database migration record
 
 | Migration | Scope | Current record |
@@ -135,6 +146,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 | 025 | Reservation expiry, customer cancellation and Local Logistics cancellation | User confirmed all six database verification checks true |
 | 026 | Private Local Logistics proof storage and job-bound evidence validation | Committed; SQL application pending |
 | 027 | WhatsApp consent, campaign and recipient history schema | Committed; SQL application pending |
+| 036 | Shop / seller / manufacturer business identity | Committed on isolated work branch; Supabase application pending |
 
 ## WhatsApp bulk messaging — current build
 
