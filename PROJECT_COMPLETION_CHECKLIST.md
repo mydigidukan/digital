@@ -112,7 +112,9 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 - [x] Updated the main website role description to include shops, sellers and manufacturers.
 - [ ] Apply migration 036 in Supabase and verify its result row.
 - [ ] Test all three business types through registration, approval, login, catalogue and public showroom.
-- [ ] Build and test seller/manufacturer-specific wholesale enquiry and fulfilment workflows before treating those roles as complete.
+- [x] Committed migration 037: tenant-scoped wholesale enquiry table, customer submission RPC and business-owner response RPC.
+- [ ] Build the customer enquiry form and seller/manufacturer inbox UI; test quote, acceptance, decline and tenant isolation.
+- [ ] Build and test seller/manufacturer-specific fulfilment workflows before treating those roles as complete.
 - [ ] Deploy only after database migration and regression checks pass. WhatsApp Campaigns CRM remains protected and unchanged.
 
 ## Database migration record
@@ -147,6 +149,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 | 026 | Private Local Logistics proof storage and job-bound evidence validation | Committed; SQL application pending |
 | 027 | WhatsApp consent, campaign and recipient history schema | Committed; SQL application pending |
 | 036 | Shop / seller / manufacturer business identity | Committed on isolated work branch; Supabase application pending |
+| 037 | Seller / manufacturer wholesale enquiry security and RPCs | Committed on isolated work branch; Supabase application and UI integration pending |
 
 ## WhatsApp bulk messaging — current build
 
