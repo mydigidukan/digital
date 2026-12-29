@@ -108,6 +108,16 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 
 ### Seller / manufacturer wholesale enquiries — migrations 036–037 (branch work)
 
+### Common business discovery — public homepage (branch work)
+
+- [x] Homepage business directory now loads the existing published-business records with `business_type`.
+- [x] Added All Businesses, Shops / Retail, Sellers / Suppliers and Manufacturers filters alongside existing business-category filters.
+- [x] Business cards display their type and open that business's own showroom.
+- [ ] Apply migration 036 before using the new business-type filter on the live database.
+- [ ] Test all three business types, category/search combinations, and showroom routing after deployment.
+- [ ] Confirm pan-India listings and search behavior with businesses registered in multiple states; no location restriction is added to the directory query.
+
+
 - [x] Added customer bulk-enquiry form to seller/manufacturer showrooms, with optional product-specific enquiry.
 - [x] Added seller/manufacturer dashboard inbox with enquiry details, quote price, response message and status controls.
 - [x] Enquiry submission and owner response use validated database RPCs; enquiry records are tenant-scoped by shop.
