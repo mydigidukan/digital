@@ -145,8 +145,16 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 | 023 | Revoke direct browser deletion of shops and global categories | Applied; all four privilege checks false |
 | 024 | Multi-destination delivery and transporter receipt proof | User confirmed all three database verification checks true |
 | 025 | Reservation expiry, customer cancellation and Local Logistics cancellation | User confirmed all six database verification checks true |
-| 026 | Private Local Logistics proof storage and job-bound evidence validation | Committed; SQL application pending |
-| 027 | WhatsApp consent, campaign and recipient history schema | Committed; SQL application pending |
+| 026 | Private Local Logistics proof storage and job-bound evidence validation | Applied; all six live verification checks true (29 Dec 2026) |
+| 027 | WhatsApp consent, campaign and recipient history schema | Applied; all six live verification checks true (29 Dec 2026) |
+| 028 | WhatsApp inbound leads, conversations and follow-up tracking | Tables present; RLS enabled; browser reads blocked (live DB check, 29 Dec 2026) |
+| 029 | Shop-configured delivery fees at checkout | Fee columns and secure checkout RPC present (live DB check, 29 Dec 2026); fee scenarios need E2E testing |
+| 030 | Shop-managed delivery planning | Delivery people/assignment tables and three shop delivery RPCs present (live DB check, 29 Dec 2026); E2E testing pending |
+| 031 | Marketplace business categories | `shops.business_category` present (live DB check, 29 Dec 2026) |
+| 032 | Custom shop category | `shops.custom_category` present (live DB check, 29 Dec 2026) |
+| 033 | Shop contact details | WhatsApp, alternate phone, email and PIN code columns present (live DB check, 29 Dec 2026) |
+| 034 | Permanent shop-owner KYC register | KYC table and shop-capture trigger present (live DB check, 29 Dec 2026) |
+| 035 | Super Admin KYC read access | Authenticated SELECT grant and Super Admin-only RLS policy present (live DB check, 29 Dec 2026) |
 
 ## WhatsApp bulk messaging — current build
 
@@ -220,5 +228,5 @@ Never mark an item complete solely because code was committed. Require the relev
 - [x] Added private `local-logistics-proofs` bucket and job-bound partner upload/read policies.
 - [x] Updated partner RPC to verify evidence belongs to the job and exists in private storage.
 - [x] Updated Local Logistics UI to upload evidence and open it using short-lived signed URLs.
-- [ ] Apply migration 026 and confirm all six verification fields.
+- [x] Migration 026 applied; all six verification fields returned true in live Supabase check (29 December 2026).
 - [ ] Test assigned partner upload, unauthorized upload denial, requester/shop/admin read access, and signed-link expiry.
