@@ -180,7 +180,7 @@ Do not begin the formal test cycle until the core security, workflows, documenta
 - [x] Added server-side Meta Cloud API sender; access token is never placed in browser code.
 - [x] Added per-recipient send results, message IDs, delivery/read/failure webhook handling and STOP/refusal suppression.
 - [x] Added consent evidence requirement for opt-in; unknown consent is excluded and consent is rechecked before sending.
-- [x] Added migration 027 for shop category, consent preferences and campaign/recipient records; browser roles have no direct access.
+- [x] Added migration 027 for WhatsApp contact categories, consent preferences and campaign/recipient records; browser roles have no direct access.
 - [x] Migration 026 applied: all six migration-provided checks returned true on 29 December 2026.
 - [x] Migration 027 applied: all six migration-provided checks returned true on 29 December 2026.
 - [x] `whatsapp-campaigns` Edge Function deployed and ACTIVE at version 34 (live Supabase check, 29 December 2026).
