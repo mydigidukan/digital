@@ -40,7 +40,7 @@ body{font-size:17px;line-height:1.6}.navlinks,.dropbtn{font-size:15px}.btn{font-
 <a href="#marketplace">Shop by category</a><a href="#logistics">MYDIGI Logistics</a>
 <div class="dropdown" id="sellerDropdown"><button class="dropbtn" type="button" aria-expanded="false">Shop / Supplier ▾</button><div class="dropmenu"><a href="app/workspace/">Seller login</a><a href="app/shop/create/">Register your shop</a><a href="app/shop/">Shop owner dashboard</a><a href="app/purchase-orders/">Buyer / Supplier purchase orders</a></div></div>
 <a class="btn" href="#marketplace">Start shopping</a>
-</nav><button class="btn light" id="mobileMenu" type="button">Menu ☰</button>
+</nav><div style="display:flex;gap:8px;align-items:center"><button class="btn light" id="languageToggle" type="button" aria-label="Change language">ଓଡ଼ିଆ</button><button class="btn light" id="mobileMenu" type="button">Menu ☰</button></div>
 </div></header>
 <main>
 <section class="hero"><div class="wrap hero-grid"><div>
@@ -156,7 +156,7 @@ function renderShops(){
 }
 async function loadShops(){
  if(!sb){$('notice').textContent='Business directory connection is not configured. Please contact MYDIGI.';$('notice').classList.add('show');$('shopCount').textContent='Unable to load businesses';return}
- const {data,error}=await sb.from('shops').select('id,name,slug,business_type,business_category,custom_category,description,address,logo_url,banner_url').eq('status','active').eq('is_published',true).order('name');
+ const {data,error}=await sb.from('shops').select('id,name,name_or,slug,business_type,business_category,custom_category,description,description_or,address,logo_url,banner_url').eq('status','active').eq('is_published',true).order('name');
  if(error){$('notice').textContent='Could not load shops: '+error.message;$('notice').classList.add('show');$('shopCount').textContent='Shop list unavailable';return}
  shops=data||[];renderShops();
 }
@@ -166,5 +166,24 @@ $('shopSearch').addEventListener('input',e=>{searchTerm=e.target.value;renderSho
 $('sellerDropdown').querySelector('.dropbtn').addEventListener('click',()=>{$('sellerDropdown').classList.toggle('open');$('sellerDropdown').querySelector('.dropbtn').setAttribute('aria-expanded',$('sellerDropdown').classList.contains('open')?'true':'false')});
 document.addEventListener('click',e=>{if(!$('sellerDropdown').contains(e.target)&&e.target!==$('mobileMenu')){$('sellerDropdown').classList.remove('open');$('sellerDropdown').querySelector('.dropbtn').setAttribute('aria-expanded','false')}});
 $('mobileMenu').addEventListener('click',()=>{const opened=$('navlinks').classList.toggle('mobile-open');if(opened){$('sellerDropdown').classList.add('open');$('sellerDropdown').querySelector('.dropbtn').setAttribute('aria-expanded','true')}else{$('sellerDropdown').classList.remove('open');$('sellerDropdown').querySelector('.dropbtn').setAttribute('aria-expanded','false')}});
+
+let currentLang=localStorage.getItem('mydigi_lang')==='or'?'or':'en';
+const odiaText={
+'Shop by category':'ବର୍ଗ ଅନୁସାରେ ଦୋକାନ','MYDIGI Logistics':'MYDIGI ଲଜିଷ୍ଟିକ୍ସ','Shop / Supplier ▾':'ଦୋକାନ / ଯୋଗାଣକାରୀ ▾','Seller login':'ବ୍ୟବସାୟୀ ଲଗଇନ୍','Register your shop':'ଦୋକାନ ପଞ୍ଜୀକରଣ','Shop owner dashboard':'ଦୋକାନ ଡ୍ୟାସବୋର୍ଡ','Buyer / Supplier purchase orders':'କ୍ରେତା / ଯୋଗାଣକାରୀ ଅର୍ଡର','Start shopping':'କିଣାକିଣି ଆରମ୍ଭ କରନ୍ତୁ',
+'Digital tools for independent businesses':'ସ୍ୱାଧୀନ ବ୍ୟବସାୟ ପାଇଁ ଡିଜିଟାଲ୍ ସମାଧାନ','Your business.':'ଆପଣଙ୍କ ବ୍ୟବସାୟ।','Your own digital showroom.':'ଆପଣଙ୍କ ନିଜ ଡିଜିଟାଲ୍ ଶୋରୁମ୍।','Explore shops ↓':'ଦୋକାନ ଦେଖନ୍ତୁ ↓','Book a delivery':'ଡେଲିଭରି ବୁକ୍ କରନ୍ତୁ','Explore independent businesses':'ସ୍ୱାଧୀନ ବ୍ୟବସାୟ ଦେଖନ୍ତୁ','Browse by business category':'ବ୍ୟବସାୟ ବର୍ଗ ଅନୁସାରେ ଖୋଜନ୍ତୁ','All shops':'ସମସ୍ତ ଦୋକାନ','Every category':'ସମସ୍ତ ବର୍ଗ','Grocery':'କିରାଣା','Kirana & food staples':'କିରାଣା ଓ ଖାଦ୍ୟ ସାମଗ୍ରୀ','Bakery':'ବେକେରୀ','Breads & treats':'ପାଉଁରୁଟି ଓ ମିଠା','Clothing':'ପୋଷାକ','Fashion & apparel':'ଫ୍ୟାଶନ୍ ଓ ପୋଷାକ','Daily Needs':'ଦୈନନ୍ଦିନ ସାମଗ୍ରୀ','Home essentials':'ଘରୋଇ ଆବଶ୍ୟକ ସାମଗ୍ରୀ','Books':'ବହି','Books & stationery':'ବହି ଓ ଷ୍ଟେସନାରୀ','Cosmetics':'ପ୍ରସାଧନ ସାମଗ୍ରୀ','Beauty & personal care':'ସୌନ୍ଦର୍ଯ୍ୟ ଓ ବ୍ୟକ୍ତିଗତ ଯତ୍ନ','Hardware':'ହାର୍ଡୱେର୍','Tools & materials':'ଉପକରଣ ଓ ସାମଗ୍ରୀ','Digital Products':'ଡିଜିଟାଲ୍ ଉତ୍ପାଦ','Software & downloads':'ସଫ୍ଟୱେର୍ ଓ ଡାଉନଲୋଡ୍','Online Shopping Products':'ଅନଲାଇନ୍ କିଣାକିଣି ସାମଗ୍ରୀ','Products sold online':'ଅନଲାଇନ୍‌ରେ ବିକ୍ରି ହେଉଥିବା ସାମଗ୍ରୀ','Others':'ଅନ୍ୟାନ୍ୟ','More business categories':'ଅନ୍ୟ ବ୍ୟବସାୟ ବର୍ଗ','All businesses':'ସମସ୍ତ ବ୍ୟବସାୟ','Retail shops':'ଖୁଚୁରା ଦୋକାନ','Sellers / Wholesalers':'ବିକ୍ରେତା / ହୋଲସେଲର୍','Manufacturers':'ଉତ୍ପାଦକ','All participating shops':'ସମସ୍ତ ତାଲିକାଭୁକ୍ତ ଦୋକାନ','Open a business to view its catalogue →':'କ୍ୟାଟାଲଗ୍ ଦେଖିବାକୁ ଦୋକାନ ଖୋଲନ୍ତୁ →','Pickup to drop.':'ପିକଅପ୍‌ରୁ ଡ୍ରପ୍ ପର୍ଯ୍ୟନ୍ତ।','Local to intercity.':'ସ୍ଥାନୀୟରୁ ସହର ବାହାର ପର୍ଯ୍ୟନ୍ତ।','Request a delivery ↗':'ଡେଲିଭରି ଅନୁରୋଧ କରନ୍ତୁ ↗','Home & store delivery':'ଘର ଓ ଦୋକାନ ଡେଲିଭରି','Restaurant pickup':'ରେଷ୍ଟୁରାଣ୍ଟ ପିକଅପ୍','Local parcel':'ସ୍ଥାନୀୟ ପାର୍ସଲ୍','Supplier to transporter':'ଯୋଗାଣକାରୀରୁ ପରିବହନକାରୀ','Outside-city movement':'ସହର ବାହାର ପରିବହନ','Scheduled delivery':'ନିର୍ଦ୍ଧାରିତ ଡେଲିଭରି','One software platform. Separate business workspaces.':'ଗୋଟିଏ ସଫ୍ଟୱେର୍ ପ୍ଲାଟଫର୍ମ। ପ୍ରତ୍ୟେକ ବ୍ୟବସାୟ ପାଇଁ ଅଲଗା କାର୍ଯ୍ୟକ୍ଷେତ୍ର।','For customers':'ଗ୍ରାହକଙ୍କ ପାଇଁ','For shop owners':'ଦୋକାନ ମାଲିକଙ୍କ ପାଇଁ','For sellers & wholesalers':'ବିକ୍ରେତା ଓ ହୋଲସେଲର୍‌ଙ୍କ ପାଇଁ','For manufacturers':'ଉତ୍ପାଦକଙ୍କ ପାଇଁ','Register a business':'ବ୍ୟବସାୟ ପଞ୍ଜୀକରଣ','Explore businesses':'ବ୍ୟବସାୟ ଦେଖନ୍ତୁ','MYDIGI Dukan – Platform FAQs':'MYDIGI Dukan – ସାଧାରଣ ପ୍ରଶ୍ନ','Help & answers':'ସହାୟତା ଓ ଉତ୍ତର','Contact MYDIGI':'MYDIGI ସହ ଯୋଗାଯୋଗ','Corporate Office':'ମୁଖ୍ୟ କାର୍ଯ୍ୟାଳୟ','Branch Office':'ଶାଖା କାର୍ଯ୍ୟାଳୟ','Connect with MYDIGI':'MYDIGI ସହ ଯୋଡ଼ିହୁଅନ୍ତୁ','Policies & Legal':'ନୀତି ଓ ଆଇନଗତ ସୂଚନା','Privacy Policy':'ଗୋପନୀୟତା ନୀତି','Terms & Conditions':'ନିୟମ ଓ ସର୍ତ୍ତାବଳୀ','Data Deletion Instructions':'ତଥ୍ୟ ଡିଲିଟ୍ ନିର୍ଦ୍ଦେଶ'
+};
+const originalNodes=new Map();
+function applyLanguage(){
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;
+ while(node=walker.nextNode()){if(!originalNodes.has(node))originalNodes.set(node,node.nodeValue);const base=originalNodes.get(node).trim();if(!base)continue;const translated=odiaText[base];if(translated)node.nodeValue=node.nodeValue.replace(base,currentLang==='or'?translated:base);}
+ const search=$('shopSearch');search.placeholder=currentLang==='or'?'ଦୋକାନ କିମ୍ବା ବର୍ଗ ଖୋଜନ୍ତୁ…':'Search businesses or categories…';
+ $('languageToggle').textContent=currentLang==='or'?'English':'ଓଡ଼ିଆ';
+ $('languageToggle').setAttribute('aria-label',currentLang==='or'?'Switch to English':'ଓଡ଼ିଆ ଭାଷା ବାଛନ୍ତୁ');
+ document.documentElement.lang=currentLang==='or'?'or':'en';
+ renderShops();
+}
+$('languageToggle').addEventListener('click',()=>{currentLang=currentLang==='or'?'en':'or';localStorage.setItem('mydigi_lang',currentLang);applyLanguage()});
+
+applyLanguage();
 loadShops();
 </script></body></html>
