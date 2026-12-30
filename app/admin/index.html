@@ -11,7 +11,7 @@
 </div>
 <div class="panel">
 <b>2 · Prepare approved template</b>
-<div class="top"><input class="search" id="waCampaignName" placeholder="Campaign name (e.g. MYDIGI launch · 100 shops)"><select class="search" id="waTemplate"><option value="">Choose approved Meta template</option></select><button class="btn alt" id="waLoadTemplates">Refresh approved templates</button></div><div class="top" style="margin-top:8px"><input class="search" id="waTemplateLookupName" value="mydigi_super_shop_offer_v2" placeholder="Find template by name"><input class="search" id="waTemplateLookupId" value="1541216188216195" placeholder="Meta template ID"><button class="btn alt" id="waFindTemplate">Find template</button></div><div id="waTemplateSync" class="muted">Last template sync: not yet synced</div>
+<div class="top"><input class="search" id="waCampaignName" placeholder="Campaign name (e.g. MYDIGI launch · 100 shops)"><select class="search" id="waTemplate"><option value="">Choose approved Meta template</option></select><button class="btn alt" id="waLoadTemplates">Refresh approved templates</button></div><div class="top" style="margin-top:8px"><input class="search" id="waTemplateLookupName" value="mydigi_super_shop_offer_v2" placeholder="Find template by name"><input class="search" id="waTemplateLookupId" value="1541216188216195" placeholder="Meta template ID"><button class="btn alt" id="waFindTemplate">Find template</button></div><div id="waTemplateSync" class="muted">Last template sync: not yet synced</div><div id="waTemplateStatusList" class="muted" style="margin-top:8px" aria-live="polite">Template status list has not been synced yet.</div>
 <div class="actions" style="margin-top:10px"><button class="btn alt" id="waCreateUtilityTemplate">Create utility template</button><button class="btn alt" id="waFetchRejectedTemplate">Fetch rejection details</button></div><div id="waUtilityTemplateResult" class="muted" style="margin-top:8px" aria-live="polite">Creates mydigi_order_update_v2_20261230 in the locked MYDIGI WABA. Includes required body examples: Tapas Kumar / ORD12345 / Shipped. Checks for the same name first to prevent duplicates.</div><pre id="waRejectedTemplateResult" class="muted" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px" aria-live="polite"></pre>
 <div id="waTemplateBody" class="muted">Choose a template to preview its approved message.</div><div id="waVariables"></div>
 <div style="margin-top:12px"><b>Campaign auto reply (optional)</b><div class="muted">Sent automatically when a customer replies to this campaign or clicks its reply button. Sent inside the customer's 24-hour window.</div><textarea id="waCampaignAutoReply" rows="3" maxlength="1024" style="width:100%;padding:10px;border:1px solid #dce6dc;border-radius:8px;font:inherit" placeholder="Thank you for responding to MYDIGI. Our team will contact you shortly."></textarea></div>
@@ -194,7 +194,35 @@ $('waCreateUtilityTemplate').onclick=async()=>{
 
 $('waTemplate').onchange=()=>{const [name,language]=($('waTemplate').value||'|').split('|');waActiveTemplate=waData.templates.find(t=>t.name===name&&t.language===language)||null;waRenderVariables()};
 $('waSearch').oninput=waRender;$('waCategoryFilter').onchange=waRender;$('waConsentFilter').onchange=waRender;
-$('waLoadTemplates').onclick=()=>waLoadTemplates(true);$('waFindTemplate').onclick=()=>{const name=$('waTemplateLookupName').value.trim(),templateId=$('waTemplateLookupId').value.trim();if(!name&&!templateId){waNotice('Enter a template name or Meta template ID.','error');return}waLoadTemplates(true,{name,templateId})};$('waRefresh').onclick=waLoad;
+let waTemplateSyncBusy=false;
+async function waRefreshTemplateStatuses(){
+ if(waTemplateSyncBusy)return;
+ waTemplateSyncBusy=true;
+ const button=$('waLoadTemplates'),sync=$('waTemplateSync'),list=$('waTemplateStatusList');
+ button.disabled=true;button.textContent='Syncing…';sync.textContent='Syncing… fetching all template statuses from configured MYDIGI WABA…';list.textContent='Contacting Meta Graph API…';
+ try{
+  const data=await waCall('template_status_list');
+  const all=Array.isArray(data.templates)?data.templates:[];
+  const approved=all.filter(t=>String(t.status||'').toUpperCase()==='APPROVED');
+  waData.templates=approved;
+  const current=waActiveTemplate;
+  $('waTemplate').innerHTML='<option value="">Choose approved Meta template</option>'+approved.map(t=>{const q=t.quality_score||t.quality_rating?.score||t.quality_rating||'not reported';return '<option value="'+esc(t.name)+'|'+esc(t.language)+'">'+esc(t.name)+' · '+esc(t.language)+' · '+esc(t.category)+' · APPROVED · quality '+esc(String(q))+'</option>'}).join('');
+  if(current)waActiveTemplate=approved.find(t=>t.name===current.name&&t.language===current.language)||null;
+  sync.textContent='Last sync: '+new Date(data.synced_at||Date.now()).toLocaleString()+' · '+all.length+' templates · WABA '+esc(data.waba_id||'');
+  list.innerHTML=all.length?'<div style="font-weight:600;margin-bottom:5px">All Meta templates ('+all.length+')</div>'+all.map(t=>{const status=String(t.status||'UNKNOWN').toUpperCase();const color=status==='APPROVED'?'#147d45':status==='REJECTED'?'#b42318':'#946200';return '<div style="padding:7px 9px;border:1px solid #e1e7e1;border-radius:7px;margin:5px 0;overflow-wrap:anywhere"><b>'+esc(t.name||'Unnamed')+'</b> · '+esc(t.language||'—')+'<div><span style="font-weight:700;color:'+color+'">'+esc(status)+'</span> · '+esc(t.category||'—')+' · ID '+esc(String(t.id||'—'))+'</div>'+(t.rejected_reason?'<div class="muted">Reason: '+esc(t.rejected_reason)+'</div>':'')+'</div>'}).join(''):'Meta returned no templates for this WABA.';
+  waRender();
+  waNotice('Template list synced: '+all.length+' total, '+approved.length+' approved.');
+ }catch(err){
+  const message=String(err?.message||err);
+  sync.textContent='Last sync: FAILED · '+new Date().toLocaleString();
+  list.textContent='Template sync failed: '+message;
+  list.style.color='#b42318';
+  waNotice('Template sync failed: '+message,'error');
+ }finally{
+  waTemplateSyncBusy=false;button.disabled=false;button.textContent='Refresh all template statuses';
+ }
+}
+$('waLoadTemplates').onclick=waRefreshTemplateStatuses;$('waFindTemplate').onclick=()=>{const name=$('waTemplateLookupName').value.trim(),templateId=$('waTemplateLookupId').value.trim();if(!name&&!templateId){waNotice('Enter a template name or Meta template ID.','error');return}waLoadTemplates(true,{name,templateId})};$('waRefresh').onclick=waLoad;
 $('waClear').onclick=()=>{waSelected.clear();waRender()};
 document.addEventListener('click',async e=>{
  const select=e.target.closest('[data-wa-select]');if(select){if(select.checked){if(waSelected.size>=100){select.checked=false;waNotice('Maximum 100 recipients per campaign.','error');return}waSelected.add(select.dataset.waSelect)}else waSelected.delete(select.dataset.waSelect);waRenderPreview();return}
