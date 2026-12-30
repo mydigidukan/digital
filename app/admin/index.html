@@ -12,6 +12,7 @@
 <div class="panel">
 <b>2 · Prepare approved template</b>
 <div class="top"><input class="search" id="waCampaignName" placeholder="Campaign name (e.g. MYDIGI launch · 100 shops)"><select class="search" id="waTemplate"><option value="">Choose approved Meta template</option></select><button class="btn alt" id="waLoadTemplates">Refresh approved templates</button></div><div class="top" style="margin-top:8px"><input class="search" id="waTemplateLookupName" value="mydigi_super_shop_offer_v2" placeholder="Find template by name"><input class="search" id="waTemplateLookupId" value="1541216188216195" placeholder="Meta template ID"><button class="btn alt" id="waFindTemplate">Find template</button></div><div id="waTemplateSync" class="muted">Last template sync: not yet synced</div>
+<div class="actions" style="margin-top:10px"><button class="btn alt" id="waCreateUtilityTemplate">Create utility template</button></div><div id="waUtilityTemplateResult" class="muted" style="margin-top:8px" aria-live="polite">One-time setup. Checks the configured MYDIGI WABA first; an existing template is shown instead of creating a duplicate.</div>
 <div id="waTemplateBody" class="muted">Choose a template to preview its approved message.</div><div id="waVariables"></div>
 <div style="margin-top:12px"><b>Campaign auto reply (optional)</b><div class="muted">Sent automatically when a customer replies to this campaign or clicks its reply button. Sent inside the customer's 24-hour window.</div><textarea id="waCampaignAutoReply" rows="3" maxlength="1024" style="width:100%;padding:10px;border:1px solid #dce6dc;border-radius:8px;font:inherit" placeholder="Thank you for responding to MYDIGI. Our team will contact you shortly."></textarea></div>
 <div style="margin-top:12px"><b>Individual preview</b><div class="muted">Preview uses each selected shop name for {{1}} by default. Review before creating the campaign.</div><div id="waPreview" class="panel" style="background:#f6f8f5;max-height:320px;overflow:auto">Select recipients and an approved template.</div></div>
@@ -126,6 +127,52 @@ async function waLoad(){
 async function waLoadTemplates(show=true,lookup={}){
  try{const name=lookup.name??$('waTemplateLookupName').value.trim(),templateId=lookup.templateId??$('waTemplateLookupId').value.trim();const data=await waCall('templates',{name:name||undefined,template_id:templateId||undefined});waData.templates=data.templates||[];$('waTemplate').innerHTML='<option value="">Choose approved Meta template</option>'+waData.templates.map(t=>{const q=t.quality_rating?.score||t.quality_rating||'not reported';return '<option value="'+esc(t.name)+'|'+esc(t.language)+'">'+esc(t.name)+' · '+esc(t.language)+' · '+esc(t.category)+' · APPROVED · quality '+esc(String(q))+'</option>'}).join('');$('waTemplateSync').textContent='Last template sync: '+new Date(data.synced_at||Date.now()).toLocaleString();if(waActiveTemplate){const still=waData.templates.find(t=>t.name===waActiveTemplate.name&&t.language===waActiveTemplate.language);waActiveTemplate=still||null}if(show)waNotice(waData.templates.length+' approved templates found. Quality rating does not affect approval visibility.');return ''}catch(e){if(show)waNotice(e.message,'error');return e.message}
 }
+
+let waUtilityTemplateBusy=false;
+$('waCreateUtilityTemplate').onclick=async()=>{
+ if(waUtilityTemplateBusy)return;
+ waUtilityTemplateBusy=true;
+ const button=$('waCreateUtilityTemplate'), resultBox=$('waUtilityTemplateResult');
+ button.disabled=true;button.textContent='Checking Meta…';
+ resultBox.textContent='Checking the configured WABA for an existing template…';
+ try{
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)throw new Error('Please sign in again.');
+  const response=await fetch(cfg.url+'/functions/v1/whatsapp-campaigns',{
+   method:'POST',headers:{'Content-Type':'application/json','apikey':cfg.anonKey,'Authorization':'Bearer '+session.access_token},
+   body:JSON.stringify({action:'create_utility_template'})
+  });
+  const data=await response.json();
+  if(!response.ok||data.ok===false){
+   const meta=data.meta_error||data.meta_raw?.error||null;
+   const lines=['Template creation/check failed.',data.error||'Unknown error',
+    data.waba_id?'WABA ID: '+data.waba_id:'',
+    data.meta_http_status?'Meta HTTP: '+data.meta_http_status:'',
+    meta?.code!==undefined?'Meta error code: '+meta.code:'',
+    meta?.type?'Meta error type: '+meta.type:'',
+    meta?.error_subcode!==undefined?'Meta subcode: '+meta.error_subcode:'',
+    meta?.message?'Meta message: '+meta.message:'',
+    data.meta_raw?'Full Meta response: '+JSON.stringify(data.meta_raw):''];
+   resultBox.textContent=lines.filter(Boolean).join(' | ');
+   resultBox.style.color='#b42318';
+   button.disabled=false;button.textContent='Retry utility template check';
+   return;
+  }
+  resultBox.textContent=(data.already_exists?'Already exists — no duplicate created.':'Template creation request accepted by Meta.')+
+   ' | Template ID: '+(data.template_id||'Not returned')+
+   ' | Name: '+(data.name||'mydigi_order_update_20261230')+
+   ' | Status: '+(data.status||'UNKNOWN')+
+   ' | WABA ID: '+(data.waba_id||'Not returned');
+  resultBox.style.color='#147d45';
+  button.textContent=data.already_exists?'Template found':'Template request submitted';
+  button.disabled=true;
+ }catch(err){
+  resultBox.textContent='Request failed: '+String(err?.message||err);
+  resultBox.style.color='#b42318';
+  button.disabled=false;button.textContent='Retry utility template check';
+ }finally{waUtilityTemplateBusy=false;}
+};
+
 $('waTemplate').onchange=()=>{const [name,language]=($('waTemplate').value||'|').split('|');waActiveTemplate=waData.templates.find(t=>t.name===name&&t.language===language)||null;waRenderVariables()};
 $('waSearch').oninput=waRender;$('waCategoryFilter').onchange=waRender;$('waConsentFilter').onchange=waRender;
 $('waLoadTemplates').onclick=()=>waLoadTemplates(true);$('waFindTemplate').onclick=()=>{const name=$('waTemplateLookupName').value.trim(),templateId=$('waTemplateLookupId').value.trim();if(!name&&!templateId){waNotice('Enter a template name or Meta template ID.','error');return}waLoadTemplates(true,{name,templateId})};$('waRefresh').onclick=waLoad;
