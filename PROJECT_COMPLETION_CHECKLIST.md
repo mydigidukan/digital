@@ -40,7 +40,7 @@
 | 1 | Shop online showroom setup and management | Yellow | Shop setup, approval and owner/manager preview are implemented; separate-account preview test remains pending. |
 | 2 | Products/services, prices and stock | Yellow | Shop product CRUD and stock-reservation guard have backend smoke evidence; full owner browser workflow remains pending. |
 | 3 | Receive, confirm and manage customer orders | Yellow | Checkout and shop order-control RPCs have transaction smoke evidence; real customer-to-shop browser flow remains pending. |
-| 4 | Checkout, payments and collections | Yellow | COD and shop-UPI paths exist; payment confirmation/settlement browser tests remain pending. |
+| 4 | Checkout, payments and collections | Yellow | COD and shop-UPI paths exist. The live checkout RPC now independently rejects Shop UPI when the shop has no configured UPI ID; authenticated-only execution was rechecked. Payment confirmation/settlement browser tests remain pending. |
 | 5 | Own delivery staff or MYDIGI delivery service | Yellow | Both delivery-control paths and assignment/status RPCs exist; real two-account tests remain pending. |
 | 6 | Seller/manufacturer profile | Yellow | Existing `shops` table supports `business_type` = seller/manufacturer. Registration form now lets the business choose Shop / Retail, Seller / Wholesaler or Manufacturer and saves the selected type. Real registration and Super Admin approval test remains pending. |
 | 7 | Seller/manufacturer product, price and availability management | Yellow | Seller/manufacturer businesses use the existing tenant-isolated `products` catalogue and Shop Owner product/price/stock/availability controls. Separate role-based browser test remains pending. |
@@ -457,3 +457,11 @@ Never mark an item complete solely because code was committed. Require the relev
 - [ ] Duplicate delivery-control status: shop-scoped enablement and backend enforcement are implemented (see activity above); customer showroom UI deployment and end-to-end checkout test remain pending.
 - [ ] Manager showroom preview authorization updated to call `can_manage_shop(shop_id)` rather than requiring `owner_id=user.id`, so authorized managers can preview the shop. GitHub Pages deployment and separate-manager browser test pending.
 - [ ] Live data currently contains two shops, zero products, zero published/available products, zero reservations and zero orders. Therefore product CRUD, reservation contention, stock deduction/release, delivery-fee checkout and order-state UI still require browser testing with separate customer and shop accounts.
+
+
+### Migration 046 — customer checkout Shop UPI guard
+
+- [x] Added `supabase/46_customer_checkout_shop_upi_guard.sql` to record the complete live `place_customer_order` definition and authenticated-only execute grants.
+- [x] Live database function now rejects `shop_upi` when the selected shop has no configured UPI ID; verified the guard is present, authenticated execution is allowed and anonymous execution is blocked.
+- [ ] Real customer checkout browser test remains pending. Current live data has zero published/available products, so no real order could be placed.
+- [ ] This SQL file records the direct live SQL change; it was not applied through the Supabase migration runner, and must not be represented as a migration-ledger entry.
