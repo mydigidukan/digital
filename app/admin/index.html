@@ -44,7 +44,25 @@ async function init(){
   if(!cfg.url||!cfg.anonKey||cfg.url.includes('YOUR_'))throw new Error('Supabase configuration missing in app/config.js.');
   if(!window.supabase||typeof window.supabase.createClient!=='function')throw new Error('Supabase browser library did not load. Check CDN/network access and reload.');
   sb=window.supabase.createClient(cfg.url,cfg.anonKey);
-  const auth=await wait(sb.auth.getUser(),'Supabase login check');
+  // Recover an expired access token using the persisted refresh token before checking the user.
+  let sessionResult=await wait(sb.auth.getSession(),'Supabase session check');
+  if(sessionResult?.error)throw sessionResult.error;
+  let session=sessionResult?.data?.session||null;
+  if(!session){$('identity').textContent='No active MYDIGI login session.';msg('Your MYDIGI session is missing. Please sign in again, then reopen Super Admin CRM.','error');return}
+  if(!session.expires_at || session.expires_at*1000 <= Date.now()+60000){
+   const refreshed=await wait(sb.auth.refreshSession(),'MYDIGI login refresh');
+   if(refreshed?.error)throw new Error('Your saved login has expired and could not be refreshed. Please sign in again: '+refreshed.error.message);
+   session=refreshed?.data?.session||null;
+   if(!session)throw new Error('Your saved login could not be refreshed. Please sign in again.');
+  }
+  let auth=await wait(sb.auth.getUser(session.access_token),'Supabase login check');
+  if(auth?.error && /expired|invalid jwt|token.*invalid/i.test(auth.error.message||'')){
+   const refreshed=await wait(sb.auth.refreshSession(),'MYDIGI login refresh');
+   if(refreshed?.error)throw new Error('Your saved login has expired and could not be refreshed. Please sign in again: '+refreshed.error.message);
+   session=refreshed?.data?.session||null;
+   if(!session)throw new Error('Your saved login could not be refreshed. Please sign in again.');
+   auth=await wait(sb.auth.getUser(session.access_token),'Supabase login check');
+  }
   const user=auth?.data?.user;
   if(auth?.error)throw auth.error;
   if(!user){$('identity').textContent='No active MYDIGI login session.';msg('Please sign in to MYDIGI first, then open Super Admin CRM.','error');return}
