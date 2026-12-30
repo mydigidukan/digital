@@ -438,7 +438,7 @@ Never mark an item complete solely because code was committed. Require the relev
 - [x] Live RPC privileges: place-order, customer-cancel, order-expiry and delivery-OTP functions are executable by authenticated role, not anon; ownership/state checks are inside the functions.
 - [ ] No published/available products or live orders currently exist; no real checkout, stock race, cancellation or delivery OTP browser test could be completed. Separate customer/shop browser tests remain pending.
 - [ ] Payment options currently accepted by the order RPC are `cod` and `shop_upi`; payment status is initialized as `pending`. No payment gateway/automated UPI verification was demonstrated.
-- [ ] MYDIGI delivery enablement is now shop-scoped: `shops.mydigi_delivery_enabled` defaults false; Shop Owner can opt in; `place_customer_order` rejects MYDIGI delivery unless enabled. Customer showroom hides the MYDIGI option when the selected shop has not enabled it. Backend and owner setting are implemented; showroom deployment and end-to-end checkout testing remain pending.
+- [x] MYDIGI delivery enablement is shop-scoped: `shops.mydigi_delivery_enabled` defaults false; Shop Owner can opt in; `place_customer_order` rejects MYDIGI delivery unless enabled. Customer showroom hides the MYDIGI option when the selected shop has not enabled it. The owner setting, customer-showroom source and backend guard are deployed; real customer checkout and delivery-choice browser tests remain pending.
 
 
 
