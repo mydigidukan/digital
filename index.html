@@ -133,6 +133,33 @@ body{font-size:18px;line-height:1.65}
 @media(max-width:760px){.market-preview.premium-preview{padding:0;border-radius:20px}.preview-brandbar{padding:13px 14px}.preview-intro{padding:17px 15px 13px}.preview-intro h3{font-size:22px}.preview-count{padding:8px}.preview-count strong{font-size:23px}.premium-search{margin:0 13px;padding:11px}.preview-category-head{padding:14px 14px 9px}.preview-cats.premium-cats{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 13px 13px;gap:8px}.premium-cats .preview-cat{min-height:93px;padding:10px}.premium-cats .preview-cat strong{font-size:12px}.premium-cats .preview-cat small{font-size:9px}.preview-proof{padding:11px 13px;flex-direction:column;gap:5px}}
 @media(max-width:390px){.preview-live{font-size:8px}.preview-intro h3{font-size:19px}.preview-count{gap:5px}.premium-search kbd{display:none}}
 
+
+/* Second-stage showroom legibility: fewer columns, larger category cards */
+@media(min-width:1051px){
+ .hero-grid{grid-template-columns:.78fr 1.22fr;gap:30px;align-items:center}
+ .market-preview.premium-preview{border-radius:28px}
+ .preview-intro{padding:25px 25px 18px}
+ .preview-intro h3{font-size:clamp(25px,2.2vw,33px)}
+ .preview-intro p{font-size:12px}
+ .premium-search{margin-left:24px;margin-right:24px;padding:15px 16px;font-size:13px}
+ .preview-category-head{padding:20px 25px 13px}
+ .preview-category-head strong{font-size:15px}
+ .preview-category-head>span{font-size:11px}
+ .preview-cats.premium-cats{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:0 24px 21px}
+ .premium-cats .preview-cat{min-height:124px;padding:14px;border-radius:15px}
+ .premium-cats .preview-cat strong{font-size:13px;margin-top:9px}
+ .premium-cats .preview-cat small{font-size:9px}
+ .preview-icon{width:52px;height:52px;border-radius:15px;font-size:31px}
+ .preview-proof{padding:14px 24px;font-size:10px}
+}
+@media(min-width:761px) and (max-width:1050px){
+ .preview-cats.premium-cats{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+ .premium-cats .preview-cat{min-height:115px;padding:12px}
+ .premium-cats .preview-cat strong{font-size:12px}
+ .premium-cats .preview-cat small{font-size:9px}
+ .preview-icon{width:46px;height:46px;font-size:28px}
+}
+
 </style></head>
 <body>
 <header><div class="wrap nav">
