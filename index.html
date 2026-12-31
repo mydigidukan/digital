@@ -160,6 +160,19 @@ body{font-size:18px;line-height:1.65}
  .preview-icon{width:46px;height:46px;font-size:28px}
 }
 
+
+/* Tablet viewport width guard: keep the hero background edge-to-edge */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+main{display:block;width:100%;max-width:none;margin:0}
+.hero{display:block;width:100%;max-width:none;min-width:100%;margin-left:0;margin-right:0}
+.hero-grid,.hero-grid>*{min-width:0}
+@media(min-width:761px) and (max-width:1050px){
+ .hero{padding-left:0;padding-right:0}
+ .hero-grid{width:calc(100% - 36px);max-width:1180px;margin-left:auto;margin-right:auto}
+ .hero-grid>div:first-child{width:100%;max-width:100%}
+ .market-preview.premium-preview{width:100%;max-width:100%;justify-self:stretch}
+}
+
 </style></head>
 <body>
 <header><div class="wrap nav">
