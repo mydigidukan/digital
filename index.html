@@ -73,6 +73,43 @@ body{font-size:17px;line-height:1.6}.navlinks,.dropbtn{font-size:15px}.btn{font-
 .video-frame-wrap{width:100%;aspect-ratio:16/9;background:#000;border-radius:9px;overflow:hidden}
 .video-frame-wrap iframe{display:block;width:100%;height:100%;border:0}
 @media(max-width:700px){.video-feature{grid-template-columns:1fr;gap:17px;padding:14px;border-radius:17px}.video-copy h3{font-size:24px}.video-copy p{font-size:14px;margin-bottom:13px}.video-modal{padding:12px}.video-dialog{padding:7px;border-radius:10px}.video-close{right:2px;top:-48px}}
+
+/* Final readability and compact tutorial / FAQ layout */
+body{font-size:18px;line-height:1.65}
+.navlinks,.dropbtn{font-size:16px}
+.btn{font-size:16px}
+.section p.lead{font-size:17px}
+.category b{font-size:15px}.category small{font-size:13px}
+.shop-body p{font-size:15px}.shop-meta{font-size:13px}
+.service b{font-size:16px}.service small{font-size:14px}
+.role p{font-size:16px}
+.hero p{font-size:18px}
+@media(max-width:620px){body{font-size:17px}.navlinks,.dropbtn{font-size:15px}.section p.lead{font-size:16px}.hero p{font-size:17px}.shop-body p{font-size:14px}}
+.video-learning{padding:34px 0}
+.video-learning .section-head{margin-bottom:14px}
+.video-learning .section-head h2{font-size:clamp(25px,3.2vw,34px)}
+.tutorial-short-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:0}
+.tutorial-short-card{border-radius:14px;box-shadow:0 5px 16px #102c250a}
+.tutorial-short-thumb{width:100%;padding:0;border:0;cursor:pointer;aspect-ratio:16/9}
+.tutorial-short-thumb img{width:100%;height:100%;object-fit:cover}
+.tutorial-short-play{width:43px;height:43px;font-size:17px}
+.tutorial-short-copy{padding:12px}
+.tutorial-short-copy .eyebrow{font-size:10px;letter-spacing:1.2px;margin-bottom:5px}
+.tutorial-short-copy h3{font-size:15px;line-height:1.35;margin:0 0 10px}
+.tutorial-short-copy .btn{font-size:13px;padding:9px 12px}
+.tutorial-guide-link{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:13px 16px;border:1px solid #dce6da;border-radius:13px;background:#fff}
+.tutorial-guide-link span{display:block}.tutorial-guide-link b{display:block;color:var(--forest);font-size:16px}.tutorial-guide-link small{display:block;color:var(--muted);font-size:13px;margin-top:2px}.tutorial-guide-link strong{flex:none;color:var(--forest2);font-size:14px}
+.faq-accordion{background:#fff;border:1px solid var(--line);border-radius:15px;padding:0 17px}
+.faq-accordion>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 0;color:var(--forest);font-size:18px;font-weight:900}
+.faq-accordion>summary::-webkit-details-marker{display:none}
+.faq-accordion>summary:after{content:"＋";font-size:23px;color:var(--forest2)}
+.faq-accordion[open]>summary:after{content:"−"}
+.faq-accordion .faq-list{padding:0 0 14px}
+.faq-list details{padding:13px 15px;margin:8px 0}
+.faq-list summary{font-size:16px}
+.faq-list details p{font-size:16px}
+@media(max-width:760px){.tutorial-short-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tutorial-short-card:first-child{grid-column:1/-1}.tutorial-short-card:first-child .tutorial-short-thumb{aspect-ratio:16/7}}
+@media(max-width:620px){.video-learning{padding:30px 0}.tutorial-short-grid{gap:10px}.tutorial-short-copy{padding:10px}.tutorial-short-copy h3{font-size:14px}.tutorial-short-copy .btn{font-size:12px;padding:9px 10px}.tutorial-guide-link{align-items:flex-start;flex-direction:column;gap:8px}.tutorial-guide-link b{font-size:15px}.tutorial-guide-link small{font-size:13px}.faq-accordion>summary{font-size:17px}.faq-list summary{font-size:16px}.faq-list details p{font-size:15px}}
 </style></head>
 <body>
 <header><div class="wrap nav">
@@ -95,33 +132,25 @@ body{font-size:17px;line-height:1.6}.navlinks,.dropbtn{font-size:15px}.btn{font-
 
 <section class="section video-learning" id="tutorials"><div class="wrap">
 <div class="section-head"><div><div class="eyebrow">MYDIGI Dukan</div><h2>MYDIGI Dukan Tutorials &amp; Video Learning</h2><p class="lead">See how MYDIGI can open new possibilities for your business.</p></div></div>
-<div class="video-feature">
-<button class="video-thumb" id="playMydigiVideo" type="button" aria-label="Watch 12 Benefits of MYDIGI Dukan">
-<img src="https://img.youtube.com/vi/xM-A8ACl6xY/hqdefault.jpg" alt="12 Benefits of MYDIGI Dukan – Odia explainer video" loading="lazy">
-<span class="video-play" aria-hidden="true"><span>▶</span></span>
+<div class="tutorial-short-grid" aria-label="MYDIGI Dukan tutorial videos">
+<article class="tutorial-short-card">
+<button class="tutorial-short-thumb tutorial-modal-thumb" id="playMydigiVideo" type="button" aria-label="Watch 12 Benefits of MYDIGI Dukan">
+<img src="https://img.youtube.com/vi/xM-A8ACl6xY/hqdefault.jpg" alt="12 Benefits of MYDIGI Dukan – Odia explainer video" loading="lazy"><span class="tutorial-short-play" aria-hidden="true">▶</span>
 </button>
-<div class="video-copy"><div class="eyebrow">ODIA BUSINESS INTRODUCTION</div><h3>12 Benefits of MYDIGI Dukan</h3><p>Watch the Odia business introduction and explore practical benefits for shops, sellers and manufacturers.</p><button class="btn video-watch" id="watchMydigiVideo" type="button">▶ &nbsp; Watch video</button></div>
-</div>
-<div class="tutorial-next">
-<div class="tutorial-next-icon" aria-hidden="true">🧭</div>
-<div><h3>Complete Website Walkthrough</h3><p>A guided tour of every important website tab and business panel, including customer ordering, shop management, products, stock, orders, payments and delivery. It will also explain all 12 benefits through practical Situation A → Situation B examples.</p><span class="tutorial-status">Full master walkthrough can be added later</span></div>
-</div>
-<div class="tutorial-short-grid" aria-label="MYDIGI Dukan quick tutorial videos">
+<div class="tutorial-short-copy"><div class="eyebrow">ODIA BUSINESS INTRODUCTION</div><h3>12 Benefits of MYDIGI Dukan</h3><button class="btn" id="watchMydigiVideo" type="button">Watch video ↗</button></div>
+</article>
 <article class="tutorial-short-card">
 <a class="tutorial-short-thumb" href="https://youtube.com/shorts/eREz_Nd9rPM?feature=share" target="_blank" rel="noopener noreferrer" aria-label="Watch MYDIGI Dukan Quick Tutorial 1 on YouTube">
-<img src="https://img.youtube.com/vi/eREz_Nd9rPM/hqdefault.jpg" alt="MYDIGI Dukan Quick Tutorial 1 thumbnail" loading="lazy">
-<span class="tutorial-short-play" aria-hidden="true">▶</span>
-</a>
-<div class="tutorial-short-copy"><div class="eyebrow">QUICK TUTORIAL 01</div><h3>MYDIGI Dukan – Quick Tutorial 01</h3><p>A short video guide to help visitors understand MYDIGI Dukan.</p><a class="btn" href="https://youtube.com/shorts/eREz_Nd9rPM?feature=share" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></div>
+<img src="https://img.youtube.com/vi/eREz_Nd9rPM/hqdefault.jpg" alt="MYDIGI Dukan Quick Tutorial 1 thumbnail" loading="lazy"><span class="tutorial-short-play" aria-hidden="true">▶</span></a>
+<div class="tutorial-short-copy"><div class="eyebrow">QUICK TUTORIAL 01</div><h3>MYDIGI Dukan – Quick Tutorial 01</h3><a class="btn" href="https://youtube.com/shorts/eREz_Nd9rPM?feature=share" target="_blank" rel="noopener noreferrer">Watch video ↗</a></div>
 </article>
 <article class="tutorial-short-card">
 <a class="tutorial-short-thumb" href="https://youtube.com/shorts/K67r8VHwt-I?feature=share" target="_blank" rel="noopener noreferrer" aria-label="Watch MYDIGI Dukan Quick Tutorial 2 on YouTube">
-<img src="https://img.youtube.com/vi/K67r8VHwt-I/hqdefault.jpg" alt="MYDIGI Dukan Quick Tutorial 2 thumbnail" loading="lazy">
-<span class="tutorial-short-play" aria-hidden="true">▶</span>
-</a>
-<div class="tutorial-short-copy"><div class="eyebrow">QUICK TUTORIAL 02</div><h3>MYDIGI Dukan – Quick Tutorial 02</h3><p>A second short video guide for the MYDIGI Dukan learning series.</p><a class="btn" href="https://youtube.com/shorts/K67r8VHwt-I?feature=share" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></div>
+<img src="https://img.youtube.com/vi/K67r8VHwt-I/hqdefault.jpg" alt="MYDIGI Dukan Quick Tutorial 2 thumbnail" loading="lazy"><span class="tutorial-short-play" aria-hidden="true">▶</span></a>
+<div class="tutorial-short-copy"><div class="eyebrow">QUICK TUTORIAL 02</div><h3>MYDIGI Dukan – Quick Tutorial 02</h3><a class="btn" href="https://youtube.com/shorts/K67r8VHwt-I?feature=share" target="_blank" rel="noopener noreferrer">Watch video ↗</a></div>
 </article>
 </div>
+<a class="tutorial-guide-link" href="walkthrough.html" target="_blank" rel="noopener noreferrer"><span><b>Complete Website Walkthrough</b><small>Read the step-by-step guide to all website panels, workflows and 12 benefits.</small></span><strong>Open full guide ↗</strong></a>
 </div></section>
 <div class="video-modal" id="videoModal" aria-hidden="true">
 <div class="video-dialog" role="dialog" aria-modal="true" aria-label="MYDIGI Dukan explainer video">
@@ -163,7 +192,7 @@ body{font-size:17px;line-height:1.6}.navlinks,.dropbtn{font-size:15px}.btn{font-
 <article class="role"><div class="ico">🏭</div><h3>For manufacturers</h3><p>Present your product range digitally and create opportunities to connect with business buyers.</p><a class="btn light" href="app/shop/create/">Register as a manufacturer</a></article>
 </div></div></section>
 </main>
-<section class="section" id="faq"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Help & answers</div><h2>MYDIGI Dukan – Platform FAQs</h2><p class="lead">Clear information for customers, shop owners, suppliers and delivery partners.</p></div></div><div class="faq-list">
+<section class="section" id="faq"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Help & answers</div><h2>MYDIGI Dukan – Platform FAQs</h2><p class="lead">Clear information for customers, shop owners, suppliers and delivery partners.</p></div></div><details class="faq-accordion"><summary>Open FAQs · 15 common questions</summary><div class="faq-list">
 <details><summary>What is MYDIGI?</summary><p>MYDIGI Dukan is a standardized multi-business software platform. It gives independent shops, sellers and manufacturers an online showroom and secure portal to manage their own product catalogues, prices, stock and customer orders. Customers can browse participating businesses and order directly from the selected business. MYDIGI provides the software; each business manages its own operations.</p></details>
 <details><summary>Which shop categories are available on MYDIGI?</summary><p>Customers can explore Grocery, Bakery, Clothing, Daily Needs, Books, Cosmetics and Hardware. Additional categories and suppliers may be added.</p></details>
 <details><summary>How do I find a business on MYDIGI?</summary><p>Choose Grocery, Bakery, Clothing, Daily Needs, Books, Cosmetics, Hardware, Digital Products, Online Shopping Products or Others on the MYDIGI homepage to see participating shops and suppliers. Shops under Others can specify their own business category. Open a shop to browse its products, prices and availability.</p></details>
@@ -179,8 +208,7 @@ body{font-size:17px;line-height:1.6}.navlinks,.dropbtn{font-size:15px}.btn{font-
 <details><summary>Can I become a MYDIGI delivery partner?</summary><p>Delivery partners use a separate secure partner portal to access assigned jobs and update delivery progress. Contact MYDIGI to enquire about partner onboarding and service availability.</p></details>
 <details><summary>Does MYDIGI guarantee sales, delivery times or income?</summary><p>No. MYDIGI provides business software and a separate optional logistics service. Each business remains responsible for its own sales and operations. Service availability and delivery times depend on location and confirmed arrangements; sales and income are not guaranteed.</p></details>
 <details><summary>How can I contact MYDIGI?</summary><p>Use the MYDIGI contact and WhatsApp options on this website for platform, shop onboarding and logistics enquiries.</p></details>
-</div></div></section>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+</div></details>{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"What is MYDIGI?","acceptedAnswer":{"@type":"Answer","text":"MYDIGI Dukan is a standardized multi-business software platform. It gives independent shops, sellers and manufacturers an online showroom and secure portal to manage their own product catalogues, prices, stock and customer orders. Customers can browse participating businesses and order directly from the selected business. MYDIGI provides the software; each business manages its own operations."}},
 {"@type":"Question","name":"Which business categories are available on MYDIGI?","acceptedAnswer":{"@type":"Answer","text":"Customers can explore Grocery, Bakery, Clothing, Daily Needs, Books, Cosmetics, Hardware, Digital Products, Online Shopping Products and Others. Shops under Others can specify their own business category."}},
 {"@type":"Question","name":"How do I find a business on MYDIGI?","acceptedAnswer":{"@type":"Answer","text":"Choose a business type or category on the MYDIGI homepage to discover participating shops, sellers, wholesalers and manufacturers. Open a business to explore its catalogue and available product information."}},
@@ -247,7 +275,7 @@ $('mobileMenu').addEventListener('click',()=>{const opened=$('navlinks').classLi
 let currentLang=localStorage.getItem('mydigi_lang')==='or'?'or':'en';
 const odiaText={
 'Shop by category':'ବର୍ଗ ଅନୁସାରେ ଦୋକାନ','MYDIGI Logistics':'MYDIGI ଲଜିଷ୍ଟିକ୍ସ','Shop / Supplier ▾':'ଦୋକାନ / ଯୋଗାଣକାରୀ ▾','Seller login':'ବ୍ୟବସାୟୀ ଲଗଇନ୍','Register your shop':'ଦୋକାନ ପଞ୍ଜୀକରଣ','Shop owner dashboard':'ଦୋକାନ ଡ୍ୟାସବୋର୍ଡ','Buyer / Supplier purchase orders':'କ୍ରେତା / ଯୋଗାଣକାରୀ ଅର୍ଡର','Start shopping':'କିଣାକିଣି ଆରମ୍ଭ କରନ୍ତୁ',
-'Digital tools for independent businesses':'ସ୍ୱାଧୀନ ବ୍ୟବସାୟ ପାଇଁ ଡିଜିଟାଲ୍ ସମାଧାନ','Your business.':'ଆପଣଙ୍କ ବ୍ୟବସାୟ।','Your own digital showroom.':'ଆପଣଙ୍କ ନିଜ ଡିଜିଟାଲ୍ ଶୋରୁମ୍।','Explore shops ↓':'ଦୋକାନ ଦେଖନ୍ତୁ ↓','Book a delivery':'ଡେଲିଭରି ବୁକ୍ କରନ୍ତୁ','Explore independent businesses':'ସ୍ୱାଧୀନ ବ୍ୟବସାୟ ଦେଖନ୍ତୁ','Browse by business category':'ବ୍ୟବସାୟ ବର୍ଗ ଅନୁସାରେ ଖୋଜନ୍ତୁ','All shops':'ସମସ୍ତ ଦୋକାନ','Every category':'ସମସ୍ତ ବର୍ଗ','Grocery':'କିରାଣା','Kirana & food staples':'କିରାଣା ଓ ଖାଦ୍ୟ ସାମଗ୍ରୀ','Bakery':'ବେକେରୀ','Breads & treats':'ପାଉଁରୁଟି ଓ ମିଠା','Clothing':'ପୋଷାକ','Fashion & apparel':'ଫ୍ୟାଶନ୍ ଓ ପୋଷାକ','Daily Needs':'ଦୈନନ୍ଦିନ ସାମଗ୍ରୀ','Home essentials':'ଘରୋଇ ଆବଶ୍ୟକ ସାମଗ୍ରୀ','Books':'ବହି','Books & stationery':'ବହି ଓ ଷ୍ଟେସନାରୀ','Cosmetics':'ପ୍ରସାଧନ ସାମଗ୍ରୀ','Beauty & personal care':'ସୌନ୍ଦର୍ଯ୍ୟ ଓ ବ୍ୟକ୍ତିଗତ ଯତ୍ନ','Hardware':'ହାର୍ଡୱେର୍','Tools & materials':'ଉପକରଣ ଓ ସାମଗ୍ରୀ','Digital Products':'ଡିଜିଟାଲ୍ ଉତ୍ପାଦ','Software & downloads':'ସଫ୍ଟୱେର୍ ଓ ଡାଉନଲୋଡ୍','Online Shopping Products':'ଅନଲାଇନ୍ କିଣାକିଣି ସାମଗ୍ରୀ','Products sold online':'ଅନଲାଇନ୍‌ରେ ବିକ୍ରି ହେଉଥିବା ସାମଗ୍ରୀ','Others':'ଅନ୍ୟାନ୍ୟ','More business categories':'ଅନ୍ୟ ବ୍ୟବସାୟ ବର୍ଗ','All businesses':'ସମସ୍ତ ବ୍ୟବସାୟ','Retail shops':'ଖୁଚୁରା ଦୋକାନ','Sellers / Wholesalers':'ବିକ୍ରେତା / ହୋଲସେଲର୍','Manufacturers':'ଉତ୍ପାଦକ','All participating shops':'ସମସ୍ତ ତାଲିକାଭୁକ୍ତ ଦୋକାନ','Open a business to view its catalogue →':'କ୍ୟାଟାଲଗ୍ ଦେଖିବାକୁ ଦୋକାନ ଖୋଲନ୍ତୁ →','Pickup to drop.':'ପିକଅପ୍‌ରୁ ଡ୍ରପ୍ ପର୍ଯ୍ୟନ୍ତ।','Local to intercity.':'ସ୍ଥାନୀୟରୁ ସହର ବାହାର ପର୍ଯ୍ୟନ୍ତ।','Request a delivery ↗':'ଡେଲିଭରି ଅନୁରୋଧ କରନ୍ତୁ ↗','Home & store delivery':'ଘର ଓ ଦୋକାନ ଡେଲିଭରି','Restaurant pickup':'ରେଷ୍ଟୁରାଣ୍ଟ ପିକଅପ୍','Local parcel':'ସ୍ଥାନୀୟ ପାର୍ସଲ୍','Supplier to transporter':'ଯୋଗାଣକାରୀରୁ ପରିବହନକାରୀ','Outside-city movement':'ସହର ବାହାର ପରିବହନ','Scheduled delivery':'ନିର୍ଦ୍ଧାରିତ ଡେଲିଭରି','One software platform. Separate business workspaces.':'ଗୋଟିଏ ସଫ୍ଟୱେର୍ ପ୍ଲାଟଫର୍ମ। ପ୍ରତ୍ୟେକ ବ୍ୟବସାୟ ପାଇଁ ଅଲଗା କାର୍ଯ୍ୟକ୍ଷେତ୍ର।','For customers':'ଗ୍ରାହକଙ୍କ ପାଇଁ','For shop owners':'ଦୋକାନ ମାଲିକଙ୍କ ପାଇଁ','For sellers & wholesalers':'ବିକ୍ରେତା ଓ ହୋଲସେଲର୍‌ଙ୍କ ପାଇଁ','For manufacturers':'ଉତ୍ପାଦକଙ୍କ ପାଇଁ','Register a business':'ବ୍ୟବସାୟ ପଞ୍ଜୀକରଣ','Explore businesses':'ବ୍ୟବସାୟ ଦେଖନ୍ତୁ','MYDIGI Dukan – Platform FAQs':'MYDIGI Dukan – ସାଧାରଣ ପ୍ରଶ୍ନ','Help & answers':'ସହାୟତା ଓ ଉତ୍ତର','Contact MYDIGI':'MYDIGI ସହ ଯୋଗାଯୋଗ','Corporate Office':'ମୁଖ୍ୟ କାର୍ଯ୍ୟାଳୟ','Branch Office':'ଶାଖା କାର୍ଯ୍ୟାଳୟ','Connect with MYDIGI':'MYDIGI ସହ ଯୋଡ଼ିହୁଅନ୍ତୁ','Policies & Legal':'ନୀତି ଓ ଆଇନଗତ ସୂଚନା','Privacy Policy':'ଗୋପନୀୟତା ନୀତି','Terms & Conditions':'ନିୟମ ଓ ସର୍ତ୍ତାବଳୀ','Data Deletion Instructions':'ତଥ୍ୟ ଡିଲିଟ୍ ନିର୍ଦ୍ଦେଶ','MYDIGI Dukan Video Learning':'MYDIGI Dukan ଭିଡିଓ ଶିକ୍ଷା','MYDIGI Dukan Tutorials & Video Learning':'MYDIGI Dukan ଟ୍ୟୁଟୋରିଆଲ୍ ଓ ଭିଡିଓ ଶିକ୍ଷା','Tutorials':'ଟ୍ୟୁଟୋରିଆଲ୍','Complete Website Walkthrough':'ସମ୍ପୂର୍ଣ୍ଣ ୱେବସାଇଟ୍ ପରିଚୟ','A guided tour of every important website tab and business panel, including customer ordering, shop management, products, stock, orders, payments and delivery. It will also explain all 12 benefits through practical Situation A → Situation B examples.':'ଗ୍ରାହକ ଅର୍ଡର, ଦୋକାନ ପରିଚାଳନା, ଉତ୍ପାଦ, ଷ୍ଟକ୍, ଅର୍ଡର, ପେମେଣ୍ଟ ଓ ଡେଲିଭରି ସହିତ ମୁଖ୍ୟ ଟ୍ୟାବ୍ ଓ ବ୍ୟବସାୟ ପ୍ୟାନେଲ୍‌ର ପରିଚୟ। ୧୨ଟି ଲାଭକୁ Situation A → Situation B ଉଦାହରଣରେ ବୁଝାଯିବ।','Full walkthrough video link to be added':'ସମ୍ପୂର୍ଣ୍ଣ ଭିଡିଓ ଲିଙ୍କ୍ ପରେ ଯୋଡ଼ାଯିବ','See how MYDIGI can open new possibilities for your business.':'MYDIGI କିପରି ଆପଣଙ୍କ ବ୍ୟବସାୟ ପାଇଁ ନୂଆ ସୁଯୋଗ ଖୋଲିପାରେ ଦେଖନ୍ତୁ।','12 Benefits of MYDIGI Dukan':'MYDIGI Dukan ର ୧୨ଟି ଲାଭ','Watch the Odia business introduction and explore practical benefits for shops, sellers and manufacturers.':'ଦୋକାନ, ବିକ୍ରେତା ଓ ଉତ୍ପାଦକଙ୍କ ପାଇଁ ଏହି ଓଡ଼ିଆ ପରିଚୟ ଭିଡିଓରେ ବ୍ୟବହାରିକ ଲାଭଗୁଡ଼ିକ ଦେଖନ୍ତୁ।','Watch video':'ଭିଡିଓ ଦେଖନ୍ତୁ'
+'Digital tools for independent businesses':'ସ୍ୱାଧୀନ ବ୍ୟବସାୟ ପାଇଁ ଡିଜିଟାଲ୍ ସମାଧାନ','Your business.':'ଆପଣଙ୍କ ବ୍ୟବସାୟ।','Your own digital showroom.':'ଆପଣଙ୍କ ନିଜ ଡିଜିଟାଲ୍ ଶୋରୁମ୍।','Explore shops ↓':'ଦୋକାନ ଦେଖନ୍ତୁ ↓','Book a delivery':'ଡେଲିଭରି ବୁକ୍ କରନ୍ତୁ','Explore independent businesses':'ସ୍ୱାଧୀନ ବ୍ୟବସାୟ ଦେଖନ୍ତୁ','Browse by business category':'ବ୍ୟବସାୟ ବର୍ଗ ଅନୁସାରେ ଖୋଜନ୍ତୁ','All shops':'ସମସ୍ତ ଦୋକାନ','Every category':'ସମସ୍ତ ବର୍ଗ','Grocery':'କିରାଣା','Kirana & food staples':'କିରାଣା ଓ ଖାଦ୍ୟ ସାମଗ୍ରୀ','Bakery':'ବେକେରୀ','Breads & treats':'ପାଉଁରୁଟି ଓ ମିଠା','Clothing':'ପୋଷାକ','Fashion & apparel':'ଫ୍ୟାଶନ୍ ଓ ପୋଷାକ','Daily Needs':'ଦୈନନ୍ଦିନ ସାମଗ୍ରୀ','Home essentials':'ଘରୋଇ ଆବଶ୍ୟକ ସାମଗ୍ରୀ','Books':'ବହି','Books & stationery':'ବହି ଓ ଷ୍ଟେସନାରୀ','Cosmetics':'ପ୍ରସାଧନ ସାମଗ୍ରୀ','Beauty & personal care':'ସୌନ୍ଦର୍ଯ୍ୟ ଓ ବ୍ୟକ୍ତିଗତ ଯତ୍ନ','Hardware':'ହାର୍ଡୱେର୍','Tools & materials':'ଉପକରଣ ଓ ସାମଗ୍ରୀ','Digital Products':'ଡିଜିଟାଲ୍ ଉତ୍ପାଦ','Software & downloads':'ସଫ୍ଟୱେର୍ ଓ ଡାଉନଲୋଡ୍','Online Shopping Products':'ଅନଲାଇନ୍ କିଣାକିଣି ସାମଗ୍ରୀ','Products sold online':'ଅନଲାଇନ୍‌ରେ ବିକ୍ରି ହେଉଥିବା ସାମଗ୍ରୀ','Others':'ଅନ୍ୟାନ୍ୟ','More business categories':'ଅନ୍ୟ ବ୍ୟବସାୟ ବର୍ଗ','All businesses':'ସମସ୍ତ ବ୍ୟବସାୟ','Retail shops':'ଖୁଚୁରା ଦୋକାନ','Sellers / Wholesalers':'ବିକ୍ରେତା / ହୋଲସେଲର୍','Manufacturers':'ଉତ୍ପାଦକ','All participating shops':'ସମସ୍ତ ତାଲିକାଭୁକ୍ତ ଦୋକାନ','Open a business to view its catalogue →':'କ୍ୟାଟାଲଗ୍ ଦେଖିବାକୁ ଦୋକାନ ଖୋଲନ୍ତୁ →','Pickup to drop.':'ପିକଅପ୍‌ରୁ ଡ୍ରପ୍ ପର୍ଯ୍ୟନ୍ତ।','Local to intercity.':'ସ୍ଥାନୀୟରୁ ସହର ବାହାର ପର୍ଯ୍ୟନ୍ତ।','Request a delivery ↗':'ଡେଲିଭରି ଅନୁରୋଧ କରନ୍ତୁ ↗','Home & store delivery':'ଘର ଓ ଦୋକାନ ଡେଲିଭରି','Restaurant pickup':'ରେଷ୍ଟୁରାଣ୍ଟ ପିକଅପ୍','Local parcel':'ସ୍ଥାନୀୟ ପାର୍ସଲ୍','Supplier to transporter':'ଯୋଗାଣକାରୀରୁ ପରିବହନକାରୀ','Outside-city movement':'ସହର ବାହାର ପରିବହନ','Scheduled delivery':'ନିର୍ଦ୍ଧାରିତ ଡେଲିଭରି','One software platform. Separate business workspaces.':'ଗୋଟିଏ ସଫ୍ଟୱେର୍ ପ୍ଲାଟଫର୍ମ। ପ୍ରତ୍ୟେକ ବ୍ୟବସାୟ ପାଇଁ ଅଲଗା କାର୍ଯ୍ୟକ୍ଷେତ୍ର।','For customers':'ଗ୍ରାହକଙ୍କ ପାଇଁ','For shop owners':'ଦୋକାନ ମାଲିକଙ୍କ ପାଇଁ','For sellers & wholesalers':'ବିକ୍ରେତା ଓ ହୋଲସେଲର୍‌ଙ୍କ ପାଇଁ','For manufacturers':'ଉତ୍ପାଦକଙ୍କ ପାଇଁ','Register a business':'ବ୍ୟବସାୟ ପଞ୍ଜୀକରଣ','Explore businesses':'ବ୍ୟବସାୟ ଦେଖନ୍ତୁ','MYDIGI Dukan – Platform FAQs':'MYDIGI Dukan – ସାଧାରଣ ପ୍ରଶ୍ନ','Help & answers':'ସହାୟତା ଓ ଉତ୍ତର','Contact MYDIGI':'MYDIGI ସହ ଯୋଗାଯୋଗ','Corporate Office':'ମୁଖ୍ୟ କାର୍ଯ୍ୟାଳୟ','Branch Office':'ଶାଖା କାର୍ଯ୍ୟାଳୟ','Connect with MYDIGI':'MYDIGI ସହ ଯୋଡ଼ିହୁଅନ୍ତୁ','Policies & Legal':'ନୀତି ଓ ଆଇନଗତ ସୂଚନା','Privacy Policy':'ଗୋପନୀୟତା ନୀତି','Terms & Conditions':'ନିୟମ ଓ ସର୍ତ୍ତାବଳୀ','Data Deletion Instructions':'ତଥ୍ୟ ଡିଲିଟ୍ ନିର୍ଦ୍ଦେଶ','MYDIGI Dukan Video Learning':'MYDIGI Dukan ଭିଡିଓ ଶିକ୍ଷା','MYDIGI Dukan Tutorials & Video Learning':'MYDIGI Dukan ଟ୍ୟୁଟୋରିଆଲ୍ ଓ ଭିଡିଓ ଶିକ୍ଷା','Tutorials':'ଟ୍ୟୁଟୋରିଆଲ୍','Complete Website Walkthrough':'ସମ୍ପୂର୍ଣ୍ଣ ୱେବସାଇଟ୍ ପରିଚୟ','A guided tour of every important website tab and business panel, including customer ordering, shop management, products, stock, orders, payments and delivery. It will also explain all 12 benefits through practical Situation A → Situation B examples.':'ଗ୍ରାହକ ଅର୍ଡର, ଦୋକାନ ପରିଚାଳନା, ଉତ୍ପାଦ, ଷ୍ଟକ୍, ଅର୍ଡର, ପେମେଣ୍ଟ ଓ ଡେଲିଭରି ସହିତ ମୁଖ୍ୟ ଟ୍ୟାବ୍ ଓ ବ୍ୟବସାୟ ପ୍ୟାନେଲ୍‌ର ପରିଚୟ। ୧୨ଟି ଲାଭକୁ Situation A → Situation B ଉଦାହରଣରେ ବୁଝାଯିବ।','Full walkthrough video link to be added':'ସମ୍ପୂର୍ଣ୍ଣ ଭିଡିଓ ଲିଙ୍କ୍ ପରେ ଯୋଡ଼ାଯିବ','Open FAQs · 15 common questions':'ସାଧାରଣ ୧୫ଟି ପ୍ରଶ୍ନ ଦେଖନ୍ତୁ','Complete Website Walkthrough':'ସମ୍ପୂର୍ଣ୍ଣ ୱେବସାଇଟ୍ ପରିଚୟ','Read the step-by-step guide to all website panels, workflows and 12 benefits.':'ସମସ୍ତ ୱେବସାଇଟ୍ ପ୍ୟାନେଲ୍, କାର୍ଯ୍ୟପ୍ରଣାଳୀ ଓ ୧୨ଟି ଲାଭର ପଦକ୍ଷେପ ଅନୁସାରେ ଗାଇଡ୍ ପଢ଼ନ୍ତୁ।','Open full guide ↗':'ସମ୍ପୂର୍ଣ୍ଣ ଗାଇଡ୍ ଖୋଲନ୍ତୁ ↗','See how MYDIGI can open new possibilities for your business.':'MYDIGI କିପରି ଆପଣଙ୍କ ବ୍ୟବସାୟ ପାଇଁ ନୂଆ ସୁଯୋଗ ଖୋଲିପାରେ ଦେଖନ୍ତୁ।','12 Benefits of MYDIGI Dukan':'MYDIGI Dukan ର ୧୨ଟି ଲାଭ','Watch the Odia business introduction and explore practical benefits for shops, sellers and manufacturers.':'ଦୋକାନ, ବିକ୍ରେତା ଓ ଉତ୍ପାଦକଙ୍କ ପାଇଁ ଏହି ଓଡ଼ିଆ ପରିଚୟ ଭିଡିଓରେ ବ୍ୟବହାରିକ ଲାଭଗୁଡ଼ିକ ଦେଖନ୍ତୁ।','Watch video':'ଭିଡିଓ ଦେଖନ୍ତୁ'
 };
 const originalNodes=new Map();
 function applyLanguage(){
@@ -260,6 +288,8 @@ function applyLanguage(){
  renderShops();
 }
 $('languageToggle').addEventListener('click',()=>{currentLang=currentLang==='or'?'en':'or';localStorage.setItem('mydigi_lang',currentLang);applyLanguage()});
+document.querySelectorAll('#faq .faq-list details').forEach(item=>item.addEventListener('toggle',()=>{if(item.open)document.querySelectorAll('#faq .faq-list details').forEach(other=>{if(other!==item)other.open=false})}));
+
 
 
 const videoModal=$('videoModal'),videoFrame=$('videoFrame');
