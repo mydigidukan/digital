@@ -20,10 +20,15 @@ h2{font-size:27px;line-height:1.25;letter-spacing:-.6px;color:var(--forest);marg
 .tag{display:inline-block;background:#eaf3e9;color:#28543a;padding:4px 9px;border-radius:30px;font-size:12px;font-weight:850;margin:3px 4px 3px 0}
 footer{background:#0c241d;color:#c8d8ce;padding:24px 0;font-size:13px}
 @media(max-width:650px){body{font-size:16px}.hero{padding:38px 0}.hero p{font-size:16px}.steps,.situation{grid-template-columns:1fr}section{padding:17px}.intro{padding:17px}h2{font-size:24px}.top{align-items:flex-start}}
+
+.header-actions{display:flex;align-items:center;gap:9px}
+.lang-toggle{display:inline-flex;align-items:center;justify-content:center;padding:10px 13px;border-radius:10px;background:#d9f078;color:#102c25;border:0;font:800 14px inherit;cursor:pointer}
+.lang-toggle:focus-visible,.back:focus-visible{outline:3px solid #d9f078;outline-offset:3px}
+@media(max-width:650px){.header-actions{gap:6px}.lang-toggle,.back{padding:9px 10px;font-size:12px}}
 </style>
 </head>
 <body>
-<header><div class="wrap top"><a class="brand" href="./">MYDIGI<small>DUKAN · WEBSITE GUIDE</small></a><a class="back" href="./#tutorials">← Back to Tutorials</a></div></header>
+<header><div class="wrap top"><a class="brand" href="./">MYDIGI<small>DUKAN · WEBSITE GUIDE</small></a><div class="header-actions"><button class="lang-toggle" id="guideLanguageToggle" type="button">ଓଡ଼ିଆ</button><a class="back" href="./#tutorials">← Back to Tutorials</a></div></div></header>
 <div class="hero"><div class="wrap"><div class="eyebrow">Step-by-step guide</div><h1>Complete MYDIGI Dukan Website Walkthrough</h1><p>Understand how customers discover businesses, how each business manages its own work, and how MYDIGI provides the software platform connecting these experiences.</p></div></div>
 <main class="wrap">
 <div class="intro"><strong>First, understand the model:</strong> One platform · One shared platform database · Multiple independent businesses · Separate secure logins and workspaces. MYDIGI provides the software. Each business remains responsible for its own products, prices, customer orders, payments and day-to-day business decisions.</div>
@@ -99,4 +104,153 @@ footer{background:#0c241d;color:#c8d8ce;padding:24px 0;font-size:13px}
 </section>
 </main>
 <footer><div class="wrap">MYDIGI Dukan · One platform, multiple independent businesses. <a href="./" style="text-decoration:underline">Return to homepage</a></div></footer>
+
+<script>
+(function(){
+const translations={
+"DUKAN · WEBSITE GUIDE":"ଡୁକାନ୍ · ୱେବସାଇଟ୍ ଗାଇଡ୍",
+"← Back to Tutorials":"← ଟ୍ୟୁଟୋରିଆଲ୍‌କୁ ଫେରନ୍ତୁ",
+"Step-by-step guide":"ପଦକ୍ଷେପ ଅନୁସାରେ ଗାଇଡ୍",
+"Complete MYDIGI Dukan Website Walkthrough":"MYDIGI Dukan ୱେବସାଇଟ୍‌ର ସମ୍ପୂର୍ଣ୍ଣ ପରିଚୟ",
+"Understand how customers discover businesses, how each business manages its own work, and how MYDIGI provides the software platform connecting these experiences.":"ଗ୍ରାହକମାନେ କିପରି ବ୍ୟବସାୟ ଖୋଜନ୍ତି, ପ୍ରତ୍ୟେକ ବ୍ୟବସାୟ ନିଜ କାମ କିପରି ପରିଚାଳନା କରେ ଏବଂ MYDIGI କିପରି ଏହି ସବୁକୁ ଯୋଡ଼ୁଥିବା ସଫ୍ଟୱେର୍ ପ୍ଲାଟଫର୍ମ ଯୋଗାଇଥାଏ, ତାହା ବୁଝନ୍ତୁ।",
+"First, understand the model:":"ପ୍ରଥମେ ଏହି ବ୍ୟବସ୍ଥାକୁ ବୁଝନ୍ତୁ:",
+"One platform · One shared platform database · Multiple independent businesses · Separate secure logins and workspaces. MYDIGI provides the software. Each business remains responsible for its own products, prices, customer orders, payments and day-to-day business decisions.":"ଗୋଟିଏ ପ୍ଲାଟଫର୍ମ · ଗୋଟିଏ ସାଧାରଣ ପ୍ଲାଟଫର୍ମ ଡାଟାବେସ୍ · ଅନେକ ସ୍ୱାଧୀନ ବ୍ୟବସାୟ · ପୃଥକ ସୁରକ୍ଷିତ ଲଗଇନ୍ ଓ କାର୍ଯ୍ୟସ୍ଥଳ। MYDIGI ସଫ୍ଟୱେର୍ ଯୋଗାଏ। ପ୍ରତ୍ୟେକ ବ୍ୟବସାୟ ନିଜ ଉତ୍ପାଦ, ମୂଲ୍ୟ, ଗ୍ରାହକ ଅର୍ଡର, ପେମେଣ୍ଟ ଓ ଦୈନନ୍ଦିନ ବ୍ୟବସାୟିକ ନିଷ୍ପତ୍ତି ପାଇଁ ନିଜେ ଦାୟୀ।",
+"1. How the platform is organised":"1. ପ୍ଲାଟଫର୍ମ କିପରି ବ୍ୟବସ୍ଥିତ",
+"Customer Showroom":"ଗ୍ରାହକ ଶୋରୁମ୍",
+"Public-facing website where people discover participating businesses, open a shop's catalogue and place an order with that business.":"ସାଧାରଣ ଗ୍ରାହକଙ୍କ ପାଇଁ ୱେବସାଇଟ୍, ଯେଉଁଠାରେ ଲୋକେ ଯୋଗଦେଇଥିବା ବ୍ୟବସାୟ ଖୋଜିପାରିବେ, ଦୋକାନର କ୍ୟାଟାଲଗ୍ ଦେଖିପାରିବେ ଏବଂ ସେହି ବ୍ୟବସାୟକୁ ଅର୍ଡର ଦେଇପାରିବେ।",
+"Shop Owner / Business Panel":"ଦୋକାନ ମାଲିକ / ବ୍ୟବସାୟ ପ୍ୟାନେଲ୍",
+"Private workspace for each approved business to manage its own catalogue, stock, orders and business settings.":"ପ୍ରତ୍ୟେକ ଅନୁମୋଦିତ ବ୍ୟବସାୟ ପାଇଁ ନିଜ କ୍ୟାଟାଲଗ୍, ଷ୍ଟକ୍, ଅର୍ଡର ଓ ବ୍ୟବସାୟ ସେଟିଂସ୍ ପରିଚାଳନା କରିବାର ବ୍ୟକ୍ତିଗତ କାର୍ଯ୍ୟସ୍ଥଳ।",
+"Seller / Supplier workspace":"ବିକ୍ରେତା / ଯୋଗାଣକାରୀ କାର୍ଯ୍ୟସ୍ଥଳ",
+"Business access for eligible sellers, wholesalers and manufacturers to present products and manage their own business activity.":"ଯୋଗ୍ୟ ବିକ୍ରେତା, ହୋଲସେଲର୍ ଓ ଉତ୍ପାଦକମାନଙ୍କ ପାଇଁ ଉତ୍ପାଦ ଦେଖାଇବା ଏବଂ ନିଜ ବ୍ୟବସାୟ ପରିଚାଳନା କରିବାର ସୁବିଧା।",
+"MYDIGI Admin CRM":"MYDIGI ଆଡମିନ୍ CRM",
+"Platform-level administration for MYDIGI to manage onboarding, approvals, platform records, support and system controls.":"ନୂତନ ବ୍ୟବସାୟ ଯୋଡ଼ିବା, ଅନୁମୋଦନ, ପ୍ଲାଟଫର୍ମ ରେକର୍ଡ, ସହାୟତା ଓ ସିଷ୍ଟମ୍ ନିୟନ୍ତ୍ରଣ ପାଇଁ MYDIGI ର ପ୍ଲାଟଫର୍ମ-ସ୍ତରୀୟ ପରିଚାଳନା।",
+"A shop owner cannot access another shop's private workspace. MYDIGI Admin has separate platform-level responsibilities; it does not operate every shop's daily business.":"ଗୋଟିଏ ଦୋକାନ ମାଲିକ ଅନ୍ୟ ଦୋକାନର ବ୍ୟକ୍ତିଗତ କାର୍ଯ୍ୟସ୍ଥଳ ଖୋଲିପାରିବେ ନାହିଁ। MYDIGI Admin ର ଅଲଗା ପ୍ଲାଟଫର୍ମ-ସ୍ତରୀୟ ଦାୟିତ୍ୱ ଅଛି; ଏହା ପ୍ରତ୍ୟେକ ଦୋକାନର ଦୈନନ୍ଦିନ ବ୍ୟବସାୟ ଚଳାଏ ନାହିଁ।",
+"2. Customer journey – discover and order":"2. ଗ୍ରାହକଙ୍କ ଯାତ୍ରା – ଖୋଜନ୍ତୁ ଓ ଅର୍ଡର କରନ୍ତୁ",
+"Open the MYDIGI Dukan homepage.":"MYDIGI Dukan ହୋମପେଜ୍ ଖୋଲନ୍ତୁ।",
+"Browse business categories or search for a business.":"ବ୍ୟବସାୟ ବର୍ଗ ଦେଖନ୍ତୁ କିମ୍ବା ଏକ ବ୍ୟବସାୟ ଖୋଜନ୍ତୁ।",
+"Open the selected business showroom.":"ଚୟନ କରିଥିବା ବ୍ୟବସାୟର ଶୋରୁମ୍ ଖୋଲନ୍ତୁ।",
+"Review available products, descriptions, prices and stock information shown by that business.":"ସେହି ବ୍ୟବସାୟ ଦେଖାଇଥିବା ଉପଲବ୍ଧ ଉତ୍ପାଦ, ବିବରଣୀ, ମୂଲ୍ୟ ଓ ଷ୍ଟକ୍ ସୂଚନା ଯାଞ୍ଚ କରନ୍ତୁ।",
+"Add items and submit an order through the showroom, following the checkout instructions.":"ଚେକଆଉଟ୍ ନିର୍ଦ୍ଦେଶ ଅନୁସରଣ କରି ଉତ୍ପାଦ ଯୋଡ଼ନ୍ତୁ ଏବଂ ଶୋରୁମ୍ ମାଧ୍ୟମରେ ଅର୍ଡର ଦାଖଲ କରନ୍ତୁ।",
+"Use the customer account/order area to review personal order information when signed in.":"ଲଗଇନ୍ କରିଥିଲେ ଗ୍ରାହକ ଆକାଉଣ୍ଟ/ଅର୍ଡର ଅଞ୍ଚଳରେ ନିଜ ଅର୍ଡର ସୂଚନା ଦେଖନ୍ତୁ।",
+"Two ways a customer may contact a business":"ଗ୍ରାହକ ବ୍ୟବସାୟ ସହିତ ଯୋଗାଯୋଗ କରିବାର ଦୁଇଟି ଉପାୟ",
+"Direct showroom order:":"ସିଧାସଳଖ ଶୋରୁମ୍ ଅର୍ଡର:",
+"The primary structured online ordering route.":"ଅନଲାଇନ୍ ଅର୍ଡର କରିବାର ମୁଖ୍ୟ ଏବଂ ସୁସଂଗଠିତ ଉପାୟ।",
+"WhatsApp enquiry/order request:":"WhatsApp ରେ ପଚାରା / ଅର୍ଡର ଅନୁରୋଧ:",
+"A customer may contact the business. A WhatsApp message does not automatically become a confirmed platform order; the business must confirm and record it in its panel unless a supported automation is specifically enabled.":"ଗ୍ରାହକ ବ୍ୟବସାୟ ସହିତ WhatsApp ରେ ଯୋଗାଯୋଗ କରିପାରିବେ। WhatsApp ମେସେଜ୍ ଆପେଆପେ ନିଶ୍ଚିତ ପ୍ଲାଟଫର୍ମ ଅର୍ଡର ହୁଏ ନାହିଁ; ସମର୍ଥିତ ଅଟୋମେସନ୍ ଚାଲୁ ନଥିଲେ ବ୍ୟବସାୟକୁ ଏହା ନିଶ୍ଚିତ କରି ନିଜ ପ୍ୟାନେଲ୍‌ରେ ରେକର୍ଡ କରିବାକୁ ପଡ଼ିବ।",
+"3. Shop Owner Panel – manage your own shop":"3. ଦୋକାନ ମାଲିକ ପ୍ୟାନେଲ୍ – ନିଜ ଦୋକାନ ପରିଚାଳନା କରନ୍ତୁ",
+"After signing in, the shop owner works inside their own business workspace. Typical work includes:":"ଲଗଇନ୍ ପରେ ଦୋକାନ ମାଲିକ ନିଜ ବ୍ୟବସାୟ କାର୍ଯ୍ୟସ୍ଥଳରେ କାମ କରନ୍ତି। ସାଧାରଣ କାମଗୁଡ଼ିକ ହେଲା:",
+"Business profile":"ବ୍ୟବସାୟ ପ୍ରୋଫାଇଲ୍",
+"Maintain shop details, contact information, business category and showroom presentation.":"ଦୋକାନ ବିବରଣୀ, ଯୋଗାଯୋଗ ସୂଚନା, ବ୍ୟବସାୟ ବର୍ଗ ଓ ଶୋରୁମ୍ ପ୍ରଦର୍ଶନ ଅପଡେଟ୍ ରଖନ୍ତୁ।",
+"Products and categories":"ଉତ୍ପାଦ ଓ ବର୍ଗ",
+"Add products, descriptions, photos, categories and other catalogue details.":"ଉତ୍ପାଦ, ବିବରଣୀ, ଫଟୋ, ବର୍ଗ ଓ ଅନ୍ୟ କ୍ୟାଟାଲଗ୍ ସୂଚନା ଯୋଡ଼ନ୍ତୁ।",
+"Prices and stock":"ମୂଲ୍ୟ ଓ ଷ୍ଟକ୍",
+"Update selling prices and available stock so customers see current information.":"ଗ୍ରାହକମାନେ ନୂତନ ସୂଚନା ଦେଖିବା ପାଇଁ ବିକ୍ରୟ ମୂଲ୍ୟ ଓ ଉପଲବ୍ଧ ଷ୍ଟକ୍ ଅପଡେଟ୍ କରନ୍ତୁ।",
+"Orders":"ଅର୍ଡର",
+"Review incoming orders, confirm or reject according to business policy, prepare items and update order progress.":"ଆସୁଥିବା ଅର୍ଡର ଯାଞ୍ଚ କରନ୍ତୁ, ବ୍ୟବସାୟ ନୀତି ଅନୁସାରେ ନିଶ୍ଚିତ କିମ୍ବା ଅସ୍ୱୀକାର କରନ୍ତୁ, ସାମଗ୍ରୀ ପ୍ରସ୍ତୁତ କରନ୍ତୁ ଏବଂ ଅର୍ଡରର ସ୍ଥିତି ଅପଡେଟ୍ କରନ୍ତୁ।",
+"Payments":"ପେମେଣ୍ଟ",
+"Check the selected payment method and reconcile customer payments in the business's own records.":"ଚୟନିତ ପେମେଣ୍ଟ ପ୍ରଣାଳୀ ଯାଞ୍ଚ କରନ୍ତୁ ଏବଂ ବ୍ୟବସାୟର ନିଜ ରେକର୍ଡରେ ଗ୍ରାହକ ପେମେଣ୍ଟ ମେଳ କରନ୍ତୁ।",
+"Delivery":"ଡେଲିଭରି",
+"Choose an available delivery arrangement and coordinate handover and fulfilment.":"ଉପଲବ୍ଧ ଡେଲିଭରି ବ୍ୟବସ୍ଥା ବାଛନ୍ତୁ ଏବଂ ସାମଗ୍ରୀ ହସ୍ତାନ୍ତର ଓ ପହଞ୍ଚାଇବାର ସମନ୍ୱୟ କରନ୍ତୁ।",
+"The shop owner is responsible for the accuracy of product details, pricing, stock, order acceptance, customer communication and fulfilment.":"ଉତ୍ପାଦ ବିବରଣୀ, ମୂଲ୍ୟ, ଷ୍ଟକ୍, ଅର୍ଡର ଗ୍ରହଣ, ଗ୍ରାହକ ଯୋଗାଯୋଗ ଓ ଅର୍ଡର ପୂରଣର ସଠିକତା ପାଇଁ ଦୋକାନ ମାଲିକ ଦାୟୀ।",
+"4. Sellers, wholesalers and manufacturers":"4. ବିକ୍ରେତା, ହୋଲସେଲର୍ ଓ ଉତ୍ପାଦକ",
+"MYDIGI supports different kinds of independent businesses, not only neighbourhood retail shops.":"MYDIGI କେବଳ ପଡ଼ୋଶୀ ରିଟେଲ୍ ଦୋକାନ ନୁହେଁ, ବିଭିନ୍ନ ପ୍ରକାରର ସ୍ୱାଧୀନ ବ୍ୟବସାୟକୁ ସମର୍ଥନ କରେ।",
+"Seller / wholesaler:":"ବିକ୍ରେତା / ହୋଲସେଲର୍:",
+"Can present a product range and manage business enquiries or purchase activity through the relevant enabled workspace.":"ସମ୍ବନ୍ଧିତ ସୁବିଧା ଚାଲୁ ଥିବା କାର୍ଯ୍ୟସ୍ଥଳ ମାଧ୍ୟମରେ ଉତ୍ପାଦ ତାଲିକା ଦେଖାଇବା ଓ ବ୍ୟବସାୟିକ ପଚାରା କିମ୍ବା କ୍ରୟ କାର୍ଯ୍ୟ ପରିଚାଳନା କରିପାରିବେ।",
+"Manufacturer:":"ଉତ୍ପାଦକ:",
+"Can present manufactured products and connect with potential business buyers.":"ନିଜ ଉତ୍ପାଦିତ ସାମଗ୍ରୀ ଦେଖାଇପାରିବେ ଏବଂ ସମ୍ଭାବ୍ୟ ବ୍ୟବସାୟିକ କ୍ରେତାଙ୍କ ସହିତ ଯୋଡ଼ିହେବେ।",
+"Retail shop:":"ରିଟେଲ୍ ଦୋକାନ:",
+"Can maintain a customer-facing catalogue and handle its own customer orders.":"ଗ୍ରାହକଙ୍କ ପାଇଁ କ୍ୟାଟାଲଗ୍ ରଖିପାରିବେ ଏବଂ ନିଜ ଗ୍ରାହକଙ୍କ ଅର୍ଡର ପରିଚାଳନା କରିପାରିବେ।",
+"Registration, approval, publication and the exact tools available depend on the business type and platform configuration. A registration request does not itself guarantee approval, sales or buyer enquiries.":"ପଞ୍ଜୀକରଣ, ଅନୁମୋଦନ, ପ୍ରକାଶନ ଓ ଉପଲବ୍ଧ ଟୁଲ୍ ବ୍ୟବସାୟ ପ୍ରକାର ଏବଂ ପ୍ଲାଟଫର୍ମ ସେଟିଂସ୍ ଉପରେ ନିର୍ଭର କରେ। ପଞ୍ଜୀକରଣ ଅନୁରୋଧ ଦେଲେ ଅନୁମୋଦନ, ବିକ୍ରୟ କିମ୍ବା କ୍ରେତାଙ୍କ ପଚାରା ନିଶ୍ଚିତ ହୁଏ ନାହିଁ।",
+"5. MYDIGI Admin CRM – platform management":"5. MYDIGI Admin CRM – ପ୍ଲାଟଫର୍ମ ପରିଚାଳନା",
+"The MYDIGI Admin CRM is a restricted platform workspace. Its responsibilities include:":"MYDIGI Admin CRM ଏକ ସୀମିତ ପ୍ରବେଶଯୋଗ୍ୟ ପ୍ଲାଟଫର୍ମ କାର୍ଯ୍ୟସ୍ଥଳ। ଏହାର ଦାୟିତ୍ୱଗୁଡ଼ିକ ହେଲା:",
+"Reviewing and managing business onboarding and approval status.":"ବ୍ୟବସାୟ ଯୋଡ଼ିବା ପ୍ରକ୍ରିୟା ଓ ଅନୁମୋଦନ ସ୍ଥିତି ଯାଞ୍ଚ ଏବଂ ପରିଚାଳନା।",
+"Managing platform-level business records and publication controls.":"ପ୍ଲାଟଫର୍ମ-ସ୍ତରୀୟ ବ୍ୟବସାୟ ରେକର୍ଡ ଓ ପ୍ରକାଶନ ନିୟନ୍ତ୍ରଣ ପରିଚାଳନା।",
+"Supporting users and monitoring platform operations.":"ବ୍ୟବହାରକାରୀଙ୍କୁ ସହାୟତା ଏବଂ ପ୍ଲାଟଫର୍ମ କାର୍ଯ୍ୟ ନିରୀକ୍ଷଣ।",
+"Managing permitted communication and platform configuration controls.":"ଅନୁମତିପ୍ରାପ୍ତ ଯୋଗାଯୋଗ ଓ ପ୍ଲାଟଫର୍ମ କନଫିଗରେସନ୍ ନିୟନ୍ତ୍ରଣ ପରିଚାଳନା।",
+"Reviewing platform-level activity and system health.":"ପ୍ଲାଟଫର୍ମ-ସ୍ତରୀୟ କାର୍ଯ୍ୟକଳାପ ଓ ସିଷ୍ଟମ୍ ସ୍ଥିତି ଯାଞ୍ଚ।",
+"The Admin CRM is not a shop owner's order desk. MYDIGI does not automatically take over each independent business's sales, payment collection, stock decisions or delivery planning.":"Admin CRM ଦୋକାନ ମାଲିକଙ୍କ ଅର୍ଡର ଡେସ୍କ ନୁହେଁ। MYDIGI ପ୍ରତ୍ୟେକ ସ୍ୱାଧୀନ ବ୍ୟବସାୟର ବିକ୍ରୟ, ପେମେଣ୍ଟ ସଂଗ୍ରହ, ଷ୍ଟକ୍ ନିଷ୍ପତ୍ତି କିମ୍ବା ଡେଲିଭରି ଯୋଜନା ନିଜେ ପରିଚାଳନା କରେ ନାହିଁ।",
+"6. Payments, delivery and logistics":"6. ପେମେଣ୍ଟ, ଡେଲିଭରି ଓ ଲଜିଷ୍ଟିକ୍ସ",
+"Payment options may vary by business and order. Where an online payment gateway is enabled, customers follow the checkout flow shown. Gateway onboarding and activation are subject to provider eligibility, KYC, approval and successful integration. Businesses must verify and reconcile their own transactions.":"ପେମେଣ୍ଟ ବିକଳ୍ପ ବ୍ୟବସାୟ ଓ ଅର୍ଡର ଅନୁସାରେ ଭିନ୍ନ ହୋଇପାରେ। ଅନଲାଇନ୍ ପେମେଣ୍ଟ ଗେଟୱେ ଚାଲୁ ଥିଲେ ଗ୍ରାହକ ଦେଖାଯାଇଥିବା ଚେକଆଉଟ୍ ପ୍ରକ୍ରିୟା ଅନୁସରଣ କରିବେ। ଗେଟୱେ ଆରମ୍ଭ ଓ ସକ୍ରିୟତା ପ୍ରଦାନକାରୀଙ୍କ ଯୋଗ୍ୟତା, KYC, ଅନୁମୋଦନ ଓ ସଫଳ ଇଣ୍ଟିଗ୍ରେସନ୍ ଉପରେ ନିର୍ଭର କରେ। ବ୍ୟବସାୟ ନିଜ ଲେନଦେନ ଯାଞ୍ଚ ଓ ମେଳ କରିବା ଆବଶ୍ୟକ।",
+"Delivery – two operating routes":"ଡେଲିଭରି – ଦୁଇଟି ପରିଚାଳନା ପଦ୍ଧତି",
+"Business-managed delivery:":"ବ୍ୟବସାୟ ଦ୍ୱାରା ପରିଚାଳିତ ଡେଲିଭରି:",
+"The shop arranges its own delivery and updates the customer.":"ଦୋକାନ ନିଜେ ଡେଲିଭରି ବ୍ୟବସ୍ଥା କରେ ଏବଂ ଗ୍ରାହକଙ୍କୁ ସୂଚନା ଦିଏ।",
+"MYDIGI-supported delivery:":"MYDIGI ସହାୟତାପ୍ରାପ୍ତ ଡେଲିଭରି:",
+"Where enabled and available, an eligible request can use the platform's supported delivery workflow or delivery partners.":"ସୁବିଧା ଚାଲୁ ଓ ଉପଲବ୍ଧ ଥିଲେ ଯୋଗ୍ୟ ଅନୁରୋଧ ପାଇଁ ପ୍ଲାଟଫର୍ମର ଡେଲିଭରି ପ୍ରକ୍ରିୟା କିମ୍ବା ଡେଲିଭରି ପାର୍ଟନର ବ୍ୟବହାର କରାଯାଇପାରେ।",
+"MYDIGI Logistics may support eligible local pickup/drop, parcel or supplier handover and intercity transporter handover. Service coverage, partner availability, charges and timing must be confirmed for each request. MYDIGI does not guarantee a delivery time or onward transporter service.":"MYDIGI Logistics ଯୋଗ୍ୟ ସ୍ଥାନୀୟ ପିକଅପ୍/ଡ୍ରପ୍, ପାର୍ସଲ୍ କିମ୍ବା ସପ୍ଲାୟର୍ ହସ୍ତାନ୍ତର ଏବଂ ସହର ମଧ୍ୟରେ ଟ୍ରାନ୍ସପୋର୍ଟର୍‌ଙ୍କୁ ହସ୍ତାନ୍ତରରେ ସହାୟତା କରିପାରେ। ପ୍ରତ୍ୟେକ ଅନୁରୋଧ ପାଇଁ ସେବା ଅଞ୍ଚଳ, ପାର୍ଟନର ଉପଲବ୍ଧତା, ଶୁଳ୍କ ଓ ସମୟ ନିଶ୍ଚିତ କରିବା ଆବଶ୍ୟକ। MYDIGI ଡେଲିଭରି ସମୟ କିମ୍ବା ପରବର୍ତ୍ତୀ ଟ୍ରାନ୍ସପୋର୍ଟର୍ ସେବାର ଗ୍ୟାରେଣ୍ଟି ଦିଏ ନାହିଁ।",
+"7. The 12 MYDIGI Dukan benefits – Situation A to Situation B":"7. MYDIGI Dukan ର ୧୨ଟି ଲାଭ – Situation A ରୁ Situation B",
+"These are the intended benefits and opportunities of the platform. Some depend on feature availability, partner onboarding, third-party approval or future programme launch.":"ଏଗୁଡ଼ିକ ପ୍ଲାଟଫର୍ମର ଉଦ୍ଦିଷ୍ଟ ଲାଭ ଓ ସୁଯୋଗ। କିଛି ସୁବିଧା ଫିଚର୍ ଉପଲବ୍ଧତା, ପାର୍ଟନର ଯୋଡ଼ାଯିବା, ତୃତୀୟ ପକ୍ଷର ଅନୁମୋଦନ କିମ୍ବା ଭବିଷ୍ୟତ କାର୍ଯ୍ୟକ୍ରମ ଆରମ୍ଭ ଉପରେ ନିର୍ଭର କରେ।",
+"1. Odia-friendly multilingual digital system":"1. ଓଡ଼ିଆ-ସହଜ ବହୁଭାଷୀ ଡିଜିଟାଲ୍ ବ୍ୟବସ୍ଥା",
+"Business owners or customers may struggle with an unfamiliar language in digital tools.":"ଡିଜିଟାଲ୍ ଟୁଲ୍‌ରେ ଅପରିଚିତ ଭାଷା ଥିଲେ ବ୍ୟବସାୟ ମାଲିକ କିମ୍ବା ଗ୍ରାହକଙ୍କୁ ବ୍ୟବହାର କରିବାରେ ଅସୁବିଧା ହୋଇପାରେ।",
+"An Odia-friendly experience can make it easier to understand and use the platform. Language support for product content depends on what is entered or available.":"ଓଡ଼ିଆ-ସହଜ ଅନୁଭବ ପ୍ଲାଟଫର୍ମକୁ ବୁଝିବା ଓ ବ୍ୟବହାର କରିବା ସହଜ କରିପାରେ। ଉତ୍ପାଦ ସୂଚନାର ଭାଷା ସହାୟତା ଦିଆଯାଇଥିବା କିମ୍ବା ଉପଲବ୍ଧ ବିଷୟବସ୍ତୁ ଉପରେ ନିର୍ଭର କରେ।",
+"2. Own CRM and shop management":"2. ନିଜ CRM ଓ ଦୋକାନ ପରିଚାଳନା",
+"Products, stock, orders, customers and payment notes may be scattered across notebooks and messages.":"ଉତ୍ପାଦ, ଷ୍ଟକ୍, ଅର୍ଡର, ଗ୍ରାହକ ଓ ପେମେଣ୍ଟ ଟିପ୍ପଣୀ ଅଲଗା ଖାତା ଓ ମେସେଜ୍‌ରେ ରହିପାରେ।",
+"The business can use its own workspace to manage catalogue, stock, orders, customer details and business records in one place.":"ବ୍ୟବସାୟ ନିଜ କାର୍ଯ୍ୟସ୍ଥଳରେ କ୍ୟାଟାଲଗ୍, ଷ୍ଟକ୍, ଅର୍ଡର, ଗ୍ରାହକ ବିବରଣୀ ଓ ବ୍ୟବସାୟ ରେକର୍ଡ ଗୋଟିଏ ସ୍ଥାନରେ ପରିଚାଳନା କରିପାରିବ।",
+"3. WhatsApp promotion and messaging facilities":"3. WhatsApp ପ୍ରଚାର ଓ ମେସେଜିଂ ସୁବିଧା",
+"Businesses may find it difficult to communicate product updates consistently with customers.":"ବ୍ୟବସାୟ ପାଇଁ ଗ୍ରାହକଙ୍କୁ ନିୟମିତ ଭାବେ ଉତ୍ପାଦ ଅପଡେଟ୍ ଜଣାଇବା କଷ୍ଟକର ହୋଇପାରେ।",
+"Eligible WhatsApp messaging tools can support customer communication and promotions, subject to customer opt-in, Meta policies, approved templates, account quality, capacity and applicable charges.":"ଯୋଗ୍ୟ WhatsApp ମେସେଜିଂ ଟୁଲ୍ ଗ୍ରାହକ ଯୋଗାଯୋଗ ଓ ପ୍ରଚାରରେ ସହାୟତା କରିପାରେ। ଏହା ଗ୍ରାହକଙ୍କ ସମ୍ମତି, Meta ନୀତି, ଅନୁମୋଦିତ ଟେମ୍ପଲେଟ୍, ଆକାଉଣ୍ଟର ଗୁଣବତ୍ତା, କ୍ଷମତା ଓ ପ୍ରଯୋଜ୍ୟ ଶୁଳ୍କ ଉପରେ ନିର୍ଭର କରେ।",
+"4. Opportunity to sell digital, imported and daily-need products":"4. ଡିଜିଟାଲ୍, ଆମଦାନୀକୃତ ଓ ଦୈନନ୍ଦିନ ଆବଶ୍ୟକତାର ଉତ୍ପାଦ ବିକ୍ରୟ ସୁଯୋଗ",
+"A business may be limited to the products it already knows how to source.":"ଏକ ବ୍ୟବସାୟ ନିଜେ ଯେଉଁ ଉତ୍ପାଦ ଯୋଗାଡ଼ କରିବା ଜାଣେ, ସେଥିରେ ସୀମିତ ରହିପାରେ।",
+"The platform can provide opportunities to list a wider range of eligible products, subject to category rules, sourcing and availability.":"ବର୍ଗ ନିୟମ, ଯୋଗାଣ ବ୍ୟବସ୍ଥା ଓ ଉପଲବ୍ଧତା ଅନୁସାରେ ପ୍ଲାଟଫର୍ମରେ ଅଧିକ ପ୍ରକାରର ଯୋଗ୍ୟ ଉତ୍ପାଦ ତାଲିକାଭୁକ୍ତ କରିବାର ସୁଯୋଗ ମିଳିପାରେ।",
+"5. Own online showroom and direct customer ordering":"5. ନିଜ ଅନଲାଇନ୍ ଶୋରୁମ୍ ଓ ସିଧାସଳଖ ଗ୍ରାହକ ଅର୍ଡର",
+"Customers may need to call or visit to see what a business sells.":"ବ୍ୟବସାୟ କଣ ବିକ୍ରୟ କରେ ଜାଣିବା ପାଇଁ ଗ୍ରାହକଙ୍କୁ ଫୋନ୍ କିମ୍ବା ଦୋକାନକୁ ଯିବାକୁ ପଡ଼ିପାରେ।",
+"The business can present its catalogue online and receive structured orders directly through its showroom when enabled.":"ସୁବିଧା ଚାଲୁ ଥିଲେ ବ୍ୟବସାୟ ନିଜ କ୍ୟାଟାଲଗ୍ ଅନଲାଇନ୍‌ରେ ଦେଖାଇ ଶୋରୁମ୍ ମାଧ୍ୟମରେ ସିଧାସଳଖ ସୁସଂଗଠିତ ଅର୍ଡର ପାଇପାରିବ।",
+"6. Access to seller and manufacturer network":"6. ବିକ୍ରେତା ଓ ଉତ୍ପାଦକ ନେଟୱର୍କ ସହିତ ଯୋଡ଼ିବାର ସୁଯୋଗ",
+"Finding relevant suppliers or business buyers can take time and effort.":"ଉପଯୁକ୍ତ ଯୋଗାଣକାରୀ କିମ୍ବା ବ୍ୟବସାୟିକ କ୍ରେତା ଖୋଜିବାକୁ ସମୟ ଓ ପରିଶ୍ରମ ଲାଗିପାରେ।",
+"MYDIGI's participating business network can create sourcing and connection opportunities. Participation and availability vary.":"MYDIGI ରେ ଯୋଗଦେଇଥିବା ବ୍ୟବସାୟ ନେଟୱର୍କ ଉତ୍ପାଦ ଯୋଗାଡ଼ ଓ ବ୍ୟବସାୟିକ ସମ୍ପର୍କର ସୁଯୋଗ ସୃଷ୍ଟି କରିପାରେ। ଅଂଶଗ୍ରହଣ ଓ ଉପଲବ୍ଧତା ଭିନ୍ନ ହୋଇପାରେ।",
+"7. Opportunity to introduce new products regularly":"7. ନିୟମିତ ନୂତନ ଉତ୍ପାଦ ଆଣିବାର ସୁଯୋଗ",
+"A shop may repeatedly offer the same limited range.":"ଏକ ଦୋକାନ ବାରମ୍ବାର ସୀମିତ ସମାନ ଉତ୍ପାଦ ମାତ୍ର ବିକ୍ରୟ କରିପାରେ।",
+"The business can explore and introduce additional products as suitable sourcing becomes available. Example: chia seeds or other new daily-need products, subject to supply.":"ଉପଯୁକ୍ତ ଯୋଗାଣ ଉପଲବ୍ଧ ହେଲେ ବ୍ୟବସାୟ ଅନ୍ୟ ଉତ୍ପାଦ ଖୋଜି ଯୋଡ଼ିପାରିବ। ଉଦାହରଣ: ଚିଆ ସିଡ୍ସ କିମ୍ବା ଅନ୍ୟ ନୂତନ ଦୈନନ୍ଦିନ ଆବଶ୍ୟକତାର ଉତ୍ପାଦ, ଯୋଗାଣ ଉପରେ ନିର୍ଭରଶୀଳ।",
+"8. Cashfree payment gateway enablement assistance":"8. Cashfree ପେମେଣ୍ଟ ଗେଟୱେ ଚାଲୁ କରିବାରେ ସହାୟତା",
+"A business may not know how to begin online payment gateway onboarding.":"ଅନଲାଇନ୍ ପେମେଣ୍ଟ ଗେଟୱେ ପଞ୍ଜୀକରଣ କିପରି ଆରମ୍ଭ କରିବେ, ବ୍ୟବସାୟ ଜାଣିନଥାଇପାରେ।",
+"MYDIGI can assist with the enablement process where supported. Activation remains subject to Cashfree eligibility, KYC, approval and integration.":"ସମର୍ଥିତ ଥିଲେ MYDIGI ଗେଟୱେ ଚାଲୁ କରିବା ପ୍ରକ୍ରିୟାରେ ସହାୟତା କରିପାରେ। ସକ୍ରିୟତା Cashfree ଯୋଗ୍ୟତା, KYC, ଅନୁମୋଦନ ଓ ଇଣ୍ଟିଗ୍ରେସନ୍ ଉପରେ ନିର୍ଭର କରେ।",
+"9. Participation in upcoming MYDIGI Logistics":"9. ଆସୁଥିବା MYDIGI Logistics ରେ ଅଂଶଗ୍ରହଣ",
+"A business may need help finding a suitable local pickup or delivery arrangement.":"ଏକ ବ୍ୟବସାୟକୁ ଉପଯୁକ୍ତ ସ୍ଥାନୀୟ ପିକଅପ୍ କିମ୍ବା ଡେଲିଭରି ବ୍ୟବସ୍ଥା ଖୋଜିବାରେ ସହାୟତା ଦରକାର ହୋଇପାରେ।",
+"Eligible businesses and customers may use MYDIGI-supported logistics options where the service is live and available.":"ସେବା ଚାଲୁ ଓ ଉପଲବ୍ଧ ଥିଲେ ଯୋଗ୍ୟ ବ୍ୟବସାୟ ଓ ଗ୍ରାହକ MYDIGI ସହାୟତାପ୍ରାପ୍ତ ଲଜିଷ୍ଟିକ୍ସ ବିକଳ୍ପ ବ୍ୟବହାର କରିପାରିବେ।",
+"10. Channel Partner opportunity":"10. ଚ୍ୟାନେଲ୍ ପାର୍ଟନର୍ ସୁଯୋଗ",
+"A person with a local business network may not have a defined way to introduce digital services.":"ସ୍ଥାନୀୟ ବ୍ୟବସାୟିକ ସମ୍ପର୍କ ଥିବା ବ୍ୟକ୍ତିଙ୍କ ପାଖରେ ଡିଜିଟାଲ୍ ସେବା ପରିଚୟ କରାଇବାର ନିର୍ଦ୍ଦିଷ୍ଟ ଉପାୟ ନଥାଇପାରେ।",
+"A future MYDIGI Channel Partner programme may provide a structured participation route. Terms, eligibility and launch details will be announced separately.":"ଭବିଷ୍ୟତର MYDIGI Channel Partner କାର୍ଯ୍ୟକ୍ରମ ଯୋଜନାବଦ୍ଧ ଭାବେ ଯୋଗଦେବାର ରାସ୍ତା ଦେଇପାରେ। ନିୟମ, ଯୋଗ୍ୟତା ଓ ଆରମ୍ଭ ସୂଚନା ଅଲଗା ଭାବେ ଘୋଷଣା କରାଯିବ।",
+"11. Hub Owner opportunity":"11. ହବ୍ ମାଲିକ ସୁଯୋଗ",
+"Local business communities may lack a coordinated digital support point.":"ସ୍ଥାନୀୟ ବ୍ୟବସାୟ ସମୁଦାୟରେ ସମନ୍ୱିତ ଡିଜିଟାଲ୍ ସହାୟତା କେନ୍ଦ୍ର ନଥାଇପାରେ।",
+"A future Hub Owner programme may support local business onboarding and coordination. It is subject to formal launch and terms.":"ଭବିଷ୍ୟତର Hub Owner କାର୍ଯ୍ୟକ୍ରମ ସ୍ଥାନୀୟ ବ୍ୟବସାୟ ଯୋଡ଼ିବା ଓ ସମନ୍ୱୟରେ ସହାୟତା କରିପାରେ। ଏହା ଆନୁଷ୍ଠାନିକ ଆରମ୍ଭ ଓ ନିୟମ ଉପରେ ନିର୍ଭର କରିବ।",
+"12. Delivery Partner opportunity":"12. ଡେଲିଭରି ପାର୍ଟନର୍ ସୁଯୋଗ",
+"Local delivery workers may not have a common digital channel to view eligible delivery requests.":"ସ୍ଥାନୀୟ ଡେଲିଭରି କର୍ମୀଙ୍କ ପାଖରେ ଯୋଗ୍ୟ ଡେଲିଭରି ଅନୁରୋଧ ଦେଖିବା ପାଇଁ ଏକ ସାଧାରଣ ଡିଜିଟାଲ୍ ମାଧ୍ୟମ ନଥାଇପାରେ।",
+"Where delivery partner onboarding is open and service coverage exists, partners may access assigned jobs and update delivery progress. No income or job volume is guaranteed.":"ଡେଲିଭରି ପାର୍ଟନର୍ ପଞ୍ଜୀକରଣ ଖୋଲା ଓ ସେବା ଉପଲବ୍ଧ ଥିଲେ ପାର୍ଟନର୍‌ମାନେ ନିଜକୁ ଦିଆଯାଇଥିବା କାମ ଦେଖି ଡେଲିଭରି ସ୍ଥିତି ଅପଡେଟ୍ କରିପାରିବେ। ଆୟ କିମ୍ବା କାମର ପରିମାଣର କୌଣସି ଗ୍ୟାରେଣ୍ଟି ନାହିଁ।",
+"Important:":"ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ:",
+"MYDIGI does not guarantee sales, profit, income, customer volume, partner jobs or delivery timelines. Benefits that rely on third parties or future programmes are opportunities, not guaranteed or necessarily live services.":"MYDIGI ବିକ୍ରୟ, ଲାଭ, ଆୟ, ଗ୍ରାହକ ସଂଖ୍ୟା, ପାର୍ଟନର୍ କାମ କିମ୍ବା ଡେଲିଭରି ସମୟର ଗ୍ୟାରେଣ୍ଟି ଦିଏ ନାହିଁ। ତୃତୀୟ ପକ୍ଷ କିମ୍ବା ଭବିଷ୍ୟତ କାର୍ଯ୍ୟକ୍ରମ ଉପରେ ନିର୍ଭର କରୁଥିବା ଲାଭଗୁଡ଼ିକ ସୁଯୋଗ ମାତ୍ର; ସେଗୁଡ଼ିକ ନିଶ୍ଚିତ କିମ୍ବା ବର୍ତ୍ତମାନ ଚାଲୁ ସେବା ହେବା ଆବଶ୍ୟକ ନୁହେଁ।",
+"8. Quick visitor checklist":"8. ଦର୍ଶକଙ୍କ ପାଇଁ ଶୀଘ୍ର ଯାଞ୍ଚ ତାଲିକା",
+"Customer: Can I find a business and open its catalogue?":"ଗ୍ରାହକ: ମୁଁ କୌଣସି ବ୍ୟବସାୟ ଖୋଜି ତାହାର କ୍ୟାଟାଲଗ୍ ଖୋଲିପାରୁଛି କି?",
+"Customer: Can I understand how to place an order and check its status?":"ଗ୍ରାହକ: ଅର୍ଡର କିପରି କରିବି ଓ ତାହାର ସ୍ଥିତି କିପରି ଦେଖିବି, ମୁଁ ବୁଝିପାରୁଛି କି?",
+"Business owner: Can I sign in to my own panel?":"ବ୍ୟବସାୟ ମାଲିକ: ମୁଁ ନିଜ ପ୍ୟାନେଲ୍‌ରେ ଲଗଇନ୍ କରିପାରୁଛି କି?",
+"Business owner: Can I manage products, prices, stock and orders?":"ବ୍ୟବସାୟ ମାଲିକ: ମୁଁ ଉତ୍ପାଦ, ମୂଲ୍ୟ, ଷ୍ଟକ୍ ଓ ଅର୍ଡର ପରିଚାଳନା କରିପାରୁଛି କି?",
+"Business owner: Can I understand the available payment and delivery options?":"ବ୍ୟବସାୟ ମାଲିକ: ଉପଲବ୍ଧ ପେମେଣ୍ଟ ଓ ଡେଲିଭରି ବିକଳ୍ପ ମୁଁ ବୁଝିପାରୁଛି କି?",
+"Supplier/manufacturer: Do I understand the registration and approval process?":"ଯୋଗାଣକାରୀ/ଉତ୍ପାଦକ: ପଞ୍ଜୀକରଣ ଓ ଅନୁମୋଦନ ପ୍ରକ୍ରିୟା ମୁଁ ବୁଝିପାରୁଛି କି?",
+"Everyone: Do I understand that each business operates independently?":"ସମସ୍ତେ: ପ୍ରତ୍ୟେକ ବ୍ୟବସାୟ ସ୍ୱାଧୀନ ଭାବେ କାମ କରେ ବୋଲି ମୁଁ ବୁଝିପାରୁଛି କି?",
+"Business Workspace":"ବ୍ୟବସାୟ କାର୍ଯ୍ୟସ୍ଥଳ",
+"Admin CRM":"ଆଡମିନ୍ CRM",
+"12 Benefits":"୧୨ଟି ଲାଭ",
+"MYDIGI Dukan · One platform, multiple independent businesses.":"MYDIGI Dukan · ଗୋଟିଏ ପ୍ଲାଟଫର୍ମ, ଅନେକ ସ୍ୱାଧୀନ ବ୍ୟବସାୟ।",
+"Return to homepage":"ହୋମପେଜ୍‌କୁ ଫେରନ୍ତୁ"
+};
+const toggle=document.getElementById('guideLanguageToggle');
+const originalNodes=new WeakMap();
+let currentLang=localStorage.getItem('mydigi_lang')==='or'?'or':'en';
+const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+let node;
+while(node=walker.nextNode())originalNodes.set(node,node.nodeValue);
+function applyLanguage(){
+ const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+ while(n=walk.nextNode()){
+  const original=originalNodes.get(n);if(original===undefined)continue;
+  const key=original.trim();const translated=translations[key];
+  n.nodeValue=original.replace(key,currentLang==='or'&&translated?translated:key);
+ }
+ toggle.textContent=currentLang==='or'?'English':'ଓଡ଼ିଆ';
+ toggle.setAttribute('aria-label',currentLang==='or'?'Switch to English':'ଓଡ଼ିଆ ଭାଷାକୁ ବଦଳାନ୍ତୁ');
+ document.documentElement.lang=currentLang==='or'?'or':'en';
+ document.title=currentLang==='or'?'MYDIGI Dukan | ସମ୍ପୂର୍ଣ୍ଣ ୱେବସାଇଟ୍ ପରିଚୟ':'MYDIGI Dukan | Complete Website Walkthrough';
+}
+toggle.addEventListener('click',function(){currentLang=currentLang==='or'?'en':'or';localStorage.setItem('mydigi_lang',currentLang);applyLanguage()});
+applyLanguage();
+})();
+</script>
 </body></html>
